@@ -1,7 +1,7 @@
 # LIP-85: Article markup vs visible authors and dates
 
 **Checked:** 2026-12-05 on a local build (`pnpm build:local`, repo commit `bea5ea6`). Not a live check: thelippincottteam.com is not reachable from this environment, so the released site and InLinks output are unverified.
-**Script:** `docs/audits/scripts/lip-85-verify-blog.py`, run against `dist/client/blog/*/index.html`.
+**Script:** `docs/audits/scripts/lip-85-86-verify-jsonld.py blog`, run against `dist/client/blog/*/index.html`.
 
 ## Result
 
