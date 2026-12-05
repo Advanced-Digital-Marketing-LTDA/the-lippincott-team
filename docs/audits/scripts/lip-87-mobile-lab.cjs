@@ -24,7 +24,9 @@ function installObservers() {
   const metrics = { lcp: null, cls: 0, longTaskMs: 0, longTasks: 0 };
   window.__metrics = metrics;
   const observe = (type, onEntry) =>
-    new PerformanceObserver((list) => list.getEntries().forEach(onEntry)).observe({ type, buffered: true });
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) onEntry(entry);
+    }).observe({ type, buffered: true });
   observe('largest-contentful-paint', (e) => {
     metrics.lcp = { ms: e.startTime, url: e.url, tag: e.element?.tagName, size: e.size };
   });
