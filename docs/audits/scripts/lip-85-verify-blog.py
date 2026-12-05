@@ -1,37 +1,96 @@
-import json,re,glob,os,html
-root='/home/claude/the-lippincott-team/dist/client'
-rows=[];bad=[]
-for d in sorted(glob.glob(root+'/blog/*/')):
-    slug=os.path.basename(d.rstrip('/')); h=open(d+'index.html',encoding='utf8').read()
-    blocks=re.findall(r'<script[^>]*type="application/ld\+json"[^>]*>(.*?)</script>',h,re.S)
-    try: js=[json.loads(b) for b in blocks]
-    except Exception as e: bad.append((slug,'parse',str(e))); continue
-    bp=[n for j in js for n in (j if isinstance(j,list) else [j]) if n.get('@type')=='BlogPosting']
-    if len(bp)!=1: bad.append((slug,'bp-count',len(bp))); continue
-    bp=bp[0]
-    h1=html.unescape(re.sub('<[^>]+>','',re.search(r'<h1[^>]*>(.*?)</h1>',h,re.S).group(1))).strip()
-    byl=html.unescape(re.search(r'<b class="block text-sm font-semibold text-ink">([^<]*)</b>',h).group(1)).strip()
-    tm=re.search(r'(Updated|Published)\s*<time datetime="([^"]*)"',h)
-    vis=(tm.group(1),tm.group(2)) if tm else None
-    issues=[]
-    if bp['headline']!=h1: issues.append('headline!=h1')
-    if bp.get('author',{}).get('name')!=byl: issues.append('author!=byline')
-    exp = bp.get('dateModified') if vis and vis[0]=='Updated' else bp.get('datePublished')
-    if not vis: issues.append('no visible date')
-    else:
-        iso=lambda s: s.replace('.000Z','Z')
-        if iso(vis[1])!=iso(exp or ''): issues.append(f'visible {vis} != json {exp}')
-    if not bp.get('datePublished'): issues.append('no datePublished')
-    canon=re.search(r'<link rel="canonical" href="([^"]*)"',h).group(1)
-    if canon!=bp['mainEntityOfPage']: issues.append('canonical!=mainEntityOfPage')
-    au=bp['author'].get('url'); 
-    if au and not os.path.exists(root+au.replace('http://localhost:4321','')+'index.html'): issues.append('author url 404')
-    rows.append((slug,h1,byl,vis,bp.get('datePublished'),bp.get('dateModified'),issues))
-print(len(rows),'posts; parse failures/non-single BlogPosting:',bad)
-for r in rows:
-    if r[-1]: print('ISSUE',r[0],r[-1])
-print('clean',sum(1 for r in rows if not r[-1]))
-print('authors',{r[2] for r in rows})
-print('pubDate>modDate',[r[0] for r in rows if r[5] and r[4] and r[5]<r[4]])
-# static 'Published' only labels: whose JSON dateModified == datePublished
-print('mod==pub',[(r[0],r[3][0]) for r in rows if r[4]==r[5]])
+"""LIP-85: compare each built article's BlogPosting JSON-LD with its visible content.
+
+Usage: python3 -I lip-85-verify-blog.py [dist/client]
+"""
+import glob
+import html
+import json
+import os
+import re
+import sys
+
+JSONLD = re.compile(r'<script[^>]*type="application/ld\+json"[^>]*>(.*?)</script>', re.S)
+CANONICAL = re.compile(r'<link rel="canonical" href="([^"]*)"')
+H1 = re.compile(r'<h1[^>]*>(.*?)</h1>', re.S)
+BYLINE = re.compile(r'<b class="block text-sm font-semibold text-ink">([^<]*)</b>')
+VISIBLE_DATE = re.compile(r'(Updated|Published)\s*<time datetime="([^"]*)"')
+
+
+def normalize(iso):
+    return (iso or '').replace('.000Z', 'Z')
+
+
+def blog_postings(page):
+    """Parse every JSON-LD block and return the BlogPosting nodes."""
+    nodes = []
+    for block in JSONLD.findall(page):
+        data = json.loads(block)
+        nodes.extend(data if isinstance(data, list) else [data])
+    return [n for n in nodes if n.get('@type') == 'BlogPosting']
+
+
+def date_issue(posting, visible):
+    if not visible:
+        return 'no visible date'
+    label, stamp = visible
+    expected = posting.get('dateModified') if label == 'Updated' else posting.get('datePublished')
+    if normalize(stamp) != normalize(expected):
+        return f'visible {visible} != json {expected}'
+    return None
+
+
+def author_url_issue(posting, root):
+    url = posting.get('author', {}).get('url')
+    if url and not os.path.exists(os.path.join(root, urlpath(url), 'index.html')):
+        return 'author url not built'
+    return None
+
+
+def urlpath(url):
+    return re.sub(r'^https?://[^/]+', '', url).strip('/')
+
+
+def check_article(page, root):
+    """Return (title, issues) for one article page."""
+    postings = blog_postings(page)
+    if len(postings) != 1:
+        return None, [f'expected 1 BlogPosting, found {len(postings)}']
+    posting = postings[0]
+    h1 = html.unescape(re.sub('<[^>]+>', '', H1.search(page).group(1))).strip()
+    byline = html.unescape(BYLINE.search(page).group(1)).strip()
+    visible = VISIBLE_DATE.search(page)
+    checks = [
+        None if posting.get('headline') == h1 else 'headline != h1',
+        None if posting.get('author', {}).get('name') == byline else 'author != byline',
+        None if posting.get('datePublished') else 'no datePublished',
+        None if CANONICAL.search(page).group(1) == posting.get('mainEntityOfPage') else 'canonical != mainEntityOfPage',
+        date_issue(posting, visible.groups() if visible else None),
+        'dateModified before datePublished' if (posting.get('dateModified') or '~') < (posting.get('datePublished') or '') else None,
+        author_url_issue(posting, root),
+    ]
+    return posting, [c for c in checks if c]
+
+
+def main():
+    root = sys.argv[1] if len(sys.argv) > 1 else 'dist/client'
+    clean = 0
+    authors = set()
+    same_dates = []
+    for folder in sorted(glob.glob(os.path.join(root, 'blog', '*/'))):
+        slug = os.path.basename(folder.rstrip('/'))
+        with open(os.path.join(folder, 'index.html'), encoding='utf8') as handle:
+            posting, issues = check_article(handle.read(), root)
+        if posting:
+            authors.add(posting.get('author', {}).get('name'))
+            if posting.get('dateModified') == posting.get('datePublished'):
+                same_dates.append(slug)
+        if issues:
+            print('ISSUE', slug, issues)
+        else:
+            clean += 1
+    print('clean articles:', clean, '| authors:', authors)
+    print('dateModified == datePublished:', same_dates)
+
+
+if __name__ == '__main__':
+    main()
