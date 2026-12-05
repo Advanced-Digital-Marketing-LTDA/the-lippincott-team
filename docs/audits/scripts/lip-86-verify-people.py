@@ -14,15 +14,21 @@ CANONICAL = re.compile(r'<link rel="canonical" href="([^"]*)"')
 H1 = re.compile(r'<h1[^>]*>(.*?)</h1>', re.S)
 
 
+def children(node):
+    """Return the JSON-LD values nested directly inside a dict or list."""
+    if isinstance(node, dict):
+        return list(node.values())
+    return list(node) if isinstance(node, list) else []
+
+
 def walk(node):
     """Yield every dict in a JSON-LD structure, depth first."""
-    if isinstance(node, dict):
-        yield node
-        for value in node.values():
-            yield from walk(value)
-    elif isinstance(node, list):
-        for item in node:
-            yield from walk(item)
+    stack = [node]
+    while stack:
+        current = stack.pop()
+        if isinstance(current, dict):
+            yield current
+        stack.extend(children(current))
 
 
 def read_nodes(path):
