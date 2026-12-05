@@ -1,7 +1,7 @@
 # LIP-86: Person, business and breadcrumb relationships
 
 **Checked:** 2026-12-05 on a local build (commit `bea5ea6`). Not a live check.
-**Script:** `docs/audits/scripts/lip-86-verify-people.py`.
+**Script:** `docs/audits/scripts/lip-85-86-verify-jsonld.py people`.
 
 ## Profiles (16, all `-2` and `hope-renae` URLs preserved)
 
