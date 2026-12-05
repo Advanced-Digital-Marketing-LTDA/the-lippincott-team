@@ -5,7 +5,7 @@
 
 ## Profiles (16, all `-2` and `hope-renae` URLs preserved)
 
-Checked: each profile builds at its current URL, the canonical matches the URL, the H1 name matches the JSON-LD `Person.name`, and each has `ProfilePage` + `Person` + `Organization`. No two profiles share a person identity.
+Checked: each profile builds at its current URL, the canonical matches the URL, the H1 name matches the JSON-LD `Person.name`, and each has `ProfilePage` + `Person` + `Organization`. Person names are distinct across the profiles.
 
 | Slug | Result |
 | --- | --- |

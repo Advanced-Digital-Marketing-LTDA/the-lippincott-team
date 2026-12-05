@@ -1,33 +1,81 @@
-import json,re,glob,os,html
-root='/home/claude/the-lippincott-team/dist/client'
-def nodes(path):
-    h=open(path,encoding='utf8').read(); out=[]
-    for b in re.findall(r'<script[^>]*type="application/ld\+json"[^>]*>(.*?)</script>',h,re.S):
-        j=json.loads(b)
-        def walk(o):
-            if isinstance(o,dict):
-                yield o
-                for v in o.values(): yield from walk(v)
-            elif isinstance(o,list):
-                for v in o: yield from walk(v)
-        out+=list(walk(j))
-    return h,out
-def summ(n): return {k:(v if not isinstance(v,(dict,list)) else '…') for k,v in n.items() if k in('@type','@id','name','url','jobTitle')}
-for p in ['/','/about/']:
-    h,ns=nodes(root+p+'index.html')
-    print('##',p,[summ(n) for n in ns if n.get('@type') not in (None,)][:12])
-    print(' breadcrumb',[ [i.get('name') for i in n.get('itemListElement',[])] for n in ns if n.get('@type')=='BreadcrumbList'])
-ids={}
-for d in sorted(glob.glob(root+'/about/*/')):
-    slug=os.path.basename(d.rstrip('/')); h,ns=nodes(d+'index.html')
-    types=[n.get('@type') for n in ns if '@type' in n]
-    per=[n for n in ns if n.get('@type')=='Person']; pp=[n for n in ns if n.get('@type')=='ProfilePage']
-    bc=[[i.get('name') for i in n.get('itemListElement',[])] for n in ns if n.get('@type')=='BreadcrumbList']
-    h1=html.unescape(re.sub('<[^>]+>','',re.search(r'<h1[^>]*>(.*?)</h1>',h,re.S).group(1))).strip()
-    canon=re.search(r'<link rel="canonical" href="([^"]*)"',h).group(1)
-    names={n.get('name') for n in per}
-    print('##',slug,'| h1:',h1,'| canon-ok:',canon.endswith(f'/about/{slug}/'))
-    print('   types',sorted(set(map(str,types))),'| person names',names,'| bc',bc,'| ids',[n.get('@id') for n in per])
-    for n in per: ids.setdefault(n.get('@id'),[]).append(slug)
-dups={k:v for k,v in ids.items() if len(v)>1}
-print('duplicate person @id across profiles:',dups)
+"""LIP-86: report Person/business/breadcrumb JSON-LD on the built home, About and profile pages.
+
+Usage: python3 -I lip-86-verify-people.py [dist/client]
+"""
+import glob
+import html
+import json
+import os
+import re
+import sys
+
+JSONLD = re.compile(r'<script[^>]*type="application/ld\+json"[^>]*>(.*?)</script>', re.S)
+CANONICAL = re.compile(r'<link rel="canonical" href="([^"]*)"')
+H1 = re.compile(r'<h1[^>]*>(.*?)</h1>', re.S)
+
+
+def walk(node):
+    """Yield every dict in a JSON-LD structure, depth first."""
+    if isinstance(node, dict):
+        yield node
+        for value in node.values():
+            yield from walk(value)
+    elif isinstance(node, list):
+        for item in node:
+            yield from walk(item)
+
+
+def read_nodes(path):
+    with open(path, encoding='utf8') as handle:
+        page = handle.read()
+    nodes = [n for block in JSONLD.findall(page) for n in walk(json.loads(block))]
+    return page, nodes
+
+
+def of_type(nodes, type_name):
+    return [n for n in nodes if n.get('@type') == type_name]
+
+
+def summary(node):
+    keys = ('@type', '@id', 'name', 'url', 'jobTitle')
+    return {k: v for k, v in node.items() if k in keys and not isinstance(v, (dict, list))}
+
+
+def breadcrumb_names(nodes):
+    return [[i.get('name') for i in n.get('itemListElement', [])] for n in of_type(nodes, 'BreadcrumbList')]
+
+
+def report_page(root, route):
+    _, nodes = read_nodes(os.path.join(root, route.strip('/'), 'index.html'))
+    print('##', route, [summary(n) for n in nodes if '@type' in n][:12])
+    print(' breadcrumb', breadcrumb_names(nodes))
+
+
+def report_profile(root, folder):
+    slug = os.path.basename(folder.rstrip('/'))
+    page, nodes = read_nodes(os.path.join(folder, 'index.html'))
+    people = of_type(nodes, 'Person')
+    h1 = html.unescape(re.sub('<[^>]+>', '', H1.search(page).group(1))).strip()
+    canonical_ok = CANONICAL.search(page).group(1).endswith(f'/about/{slug}/')
+    types = sorted({str(n['@type']) for n in nodes if '@type' in n})
+    print('##', slug, '| h1:', h1, '| canon-ok:', canonical_ok)
+    print('   types', types, '| person names', {p.get('name') for p in people},
+          '| bc', breadcrumb_names(nodes), '| ids', [p.get('@id') for p in people])
+    return slug, [p.get('@id') for p in people]
+
+
+def main():
+    root = sys.argv[1] if len(sys.argv) > 1 else 'dist/client'
+    for route in ('/', '/about/'):
+        report_page(root, route)
+    owners = {}
+    for folder in sorted(glob.glob(os.path.join(root, 'about', '*/'))):
+        slug, ids = report_profile(root, folder)
+        for person_id in ids:
+            owners.setdefault(person_id, []).append(slug)
+    shared = {k: v for k, v in owners.items() if len(v) > 1}
+    print('person @id shared across profiles (None = no @id):', shared)
+
+
+if __name__ == '__main__':
+    main()

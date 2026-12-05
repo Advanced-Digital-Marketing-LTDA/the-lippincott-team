@@ -1,7 +1,7 @@
 # LIP-73: navigation swaps, history and generated content
 
 **Run:** 2026-12-05, local static build of commit `bea5ea6` served on 127.0.0.1, Chromium 1280x900 (Playwright 1.62). Not a live check.
-**Script:** `docs/audits/scripts/lip-73-navigation.js`.
+**Script:** `docs/audits/scripts/lip-73-navigation.cjs`.
 
 ## Covered (repo output only)
 
