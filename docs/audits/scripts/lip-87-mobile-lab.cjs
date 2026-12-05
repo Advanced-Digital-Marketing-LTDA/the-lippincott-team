@@ -9,6 +9,7 @@ const PAGES = {
   article: '/blog/how-real-estate-agents-price-homes/',
   contact: '/contact-us/',
 };
+const KNOWN_PATHS = new Set(Object.values(PAGES));
 const RUNS = 3;
 const SETTLE_MS = 2500;
 const DEVICE = {
@@ -54,6 +55,7 @@ function readPage() {
 }
 
 async function captureRun(browser, path) {
+  if (!KNOWN_PATHS.has(path)) throw new Error(`Unexpected path ${path}`); // fixed site paths only
   const context = await browser.newContext(DEVICE);
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);
@@ -72,7 +74,7 @@ async function captureRun(browser, path) {
   cdp.on('Network.loadingFinished', (e) => sizes.set(e.requestId, e.encodedDataLength));
 
   await page.addInitScript(installObservers);
-  await page.goto(BASE + path, { waitUntil: 'load' });
+  await page.goto(new URL(path, BASE).href, { waitUntil: 'load' });
   await page.waitForTimeout(SETTLE_MS); // fixed settle window so late LCP/CLS entries are captured
   const result = await page.evaluate(readPage);
   const transferKiB = Math.round([...sizes.values()].reduce((a, b) => a + b, 0) / 1024);
@@ -87,11 +89,11 @@ async function captureRun(browser, path) {
 
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
-  const out = {};
+  const entries = [];
   for (const [name, path] of Object.entries(PAGES)) {
     const runs = [];
     for (let i = 0; i < RUNS; i += 1) runs.push(await captureRun(browser, path));
-    out[name] = {
+    entries.push([name, {
       lcpMs: runs.map((r) => Math.round(r.lcp.ms)),
       lcpElement: runs[0].lcp,
       cls: runs.map((r) => Number(r.cls.toFixed(4))),
@@ -104,9 +106,9 @@ async function captureRun(browser, path) {
       lazyImages: runs[0].lazyImages,
       srcsetImages: runs[0].srcsetImages,
       largest: runs[0].largest,
-    };
+    }]);
   }
-  console.log(JSON.stringify(out, null, 1));
+  console.log(JSON.stringify(Object.fromEntries(entries), null, 1));
   await browser.close();
 })().catch((error) => {
   console.error(error);

@@ -13,6 +13,7 @@ import sys
 
 ROOT = 'dist/client'
 CANONICAL = re.compile(r'<link rel="canonical" href="([^"]*)"')
+TYPE = '@type'
 
 
 def between(page, opener, closer, start=0):
@@ -79,27 +80,38 @@ def urlpath(url):
     return re.sub(r'^https?://[^/]+', '', url).strip('/')
 
 
+def text_issues(posting, page):
+    """Compare the BlogPosting's text fields with the visible page."""
+    byline = html.unescape(BYLINE.search(page).group(1)).strip()
+    checks = [
+        None if posting.get('headline') == h1_text(page) else 'headline != h1',
+        None if posting.get('author', {}).get('name') == byline else 'author != byline',
+        None if CANONICAL.search(page).group(1) == posting.get('mainEntityOfPage') else 'canonical != mainEntityOfPage',
+    ]
+    return [c for c in checks if c]
+
+
+def date_issues(posting, page):
+    """Check the JSON-LD dates exist, are ordered, and match the visible date."""
+    visible = VISIBLE_DATE.search(page)
+    published = posting.get('datePublished')
+    checks = [
+        None if published else 'no datePublished',
+        date_issue(posting, visible.groups() if visible else None),
+        'dateModified before datePublished' if (posting.get('dateModified') or '~') < (published or '') else None,
+    ]
+    return [c for c in checks if c]
+
+
 def check_article(page):
-    """Return (title, issues) for one article page."""
+    """Return (posting, issues) for one article page."""
     postings = blog_postings(page)
     if len(postings) != 1:
         return None, [f'expected 1 BlogPosting, found {len(postings)}']
     posting = postings[0]
-    h1 = h1_text(page)
-    byline = html.unescape(BYLINE.search(page).group(1)).strip()
-    visible = VISIBLE_DATE.search(page)
-    checks = [
-        None if posting.get('headline') == h1 else 'headline != h1',
-        None if posting.get('author', {}).get('name') == byline else 'author != byline',
-        None if posting.get('datePublished') else 'no datePublished',
-        None if CANONICAL.search(page).group(1) == posting.get('mainEntityOfPage') else 'canonical != mainEntityOfPage',
-        date_issue(posting, visible.groups() if visible else None),
-        'dateModified before datePublished' if (posting.get('dateModified') or '~') < (posting.get('datePublished') or '') else None,
-        author_url_issue(posting),
-    ]
-    return posting, [c for c in checks if c]
-
-TYPE = '@type'
+    issues = text_issues(posting, page) + date_issues(posting, page)
+    issue = author_url_issue(posting)
+    return posting, issues + ([issue] if issue else [])
 
 
 def children(node):

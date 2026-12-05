@@ -23,6 +23,13 @@ const NAVIGATIONS = [
 ];
 const SWAP_TRAIL = ['/about/', '/', '/about/', '/', '/about/', '/', '/reviews/', '/', '/contact-us/'];
 const NAV_TIMEOUT = 8000;
+const KNOWN_PATHS = new Set([...Object.values(ROUTES), ...NAVIGATIONS.flat(), ...SWAP_TRAIL]);
+
+// Only fixed site paths from this file may be loaded, never an externally supplied URL.
+function open(page, path) {
+  if (!KNOWN_PATHS.has(path)) throw new Error(`Unexpected path ${path}`);
+  return page.goto(new URL(path, BASE).href, { waitUntil: 'load' });
+}
 
 function pageState() {
   const ldBlocks = [...document.querySelectorAll('script[type="application/ld+json"]')];
@@ -62,10 +69,12 @@ async function clickLink(page, path) {
 }
 
 async function navigate(page, from, to) {
-  await page.goto(BASE + from, { waitUntil: 'load' });
-  const marker = await page.evaluate(() => (window.__marker = Math.random()));
+  await open(page, from);
+  await page.evaluate(() => {
+    window.__survivesNavigation = true; // lost if the document is reloaded
+  });
   await clickLink(page, to);
-  const fullReload = (await page.evaluate(() => window.__marker)) !== marker;
+  const fullReload = !(await page.evaluate(() => window.__survivesNavigation === true));
   return { fullReload, ...(await snapshot(page)) };
 }
 
@@ -89,12 +98,12 @@ async function history(page, direction) {
   const results = [];
 
   for (const [name, path] of Object.entries(ROUTES)) {
-    await page.goto(BASE + path, { waitUntil: 'load' });
+    await open(page, path);
     results.push([`direct ${name}`, await snapshot(page)]);
   }
   for (const [from, to] of NAVIGATIONS) results.push([`nav ${from} -> ${to}`, await navigate(page, from, to)]);
 
-  await page.goto(BASE + '/', { waitUntil: 'load' });
+  await open(page, '/');
   for (const path of SWAP_TRAIL) {
     await clickLink(page, path);
     results.push([`swap ${path}`, await snapshot(page)]);
