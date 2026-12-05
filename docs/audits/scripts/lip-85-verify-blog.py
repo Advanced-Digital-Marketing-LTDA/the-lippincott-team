@@ -1,6 +1,6 @@
 """LIP-85: compare each built article's BlogPosting JSON-LD with its visible content.
 
-Usage: run from the repo root after `pnpm build:local`: python3 -I docs/audits/scripts/lip-85-verify-blog.py
+Usage: run from the repo root after `pnpm build:local`: python3 docs/audits/scripts/lip-85-verify-blog.py
 """
 import glob
 import html
@@ -8,37 +8,10 @@ import json
 import os
 import re
 
-CANONICAL = re.compile(r'<link rel="canonical" href="([^"]*)"')
-ROOT = 'dist/client'
+from audit_html import CANONICAL, ROOT, h1_text, ld_blocks
+
 BYLINE = re.compile(r'<b class="block text-sm font-semibold text-ink">([^<]*)</b>')
 VISIBLE_DATE = re.compile(r'(Updated|Published)\s*<time datetime="([^"]*)"')
-
-
-def between(page, opener, closer, start=0):
-    """Return (text after the first '>' that ends `opener`, up to `closer`, end index) or None."""
-    begin = page.find(opener, start)
-    if begin == -1:
-        return None
-    text_start = page.index('>', begin) + 1
-    end = page.index(closer, text_start)
-    return page[text_start:end], end
-
-
-def ld_blocks(page):
-    """Return the text of every JSON-LD script block."""
-    blocks = []
-    position = 0
-    while True:
-        found = between(page, 'type="application/ld+json"', '</script>', position)
-        if not found:
-            return blocks
-        text, position = found
-        blocks.append(text)
-
-
-def h1_text(page):
-    text, _ = between(page, '<h1', '</h1>')
-    return html.unescape(re.sub('<[^>]+>', '', text)).strip()
 
 
 def normalize(iso):
