@@ -28,7 +28,7 @@ def walk(node):
         current = stack.pop()
         if isinstance(current, dict):
             yield current
-        stack.extend(children(current))
+        stack.extend(reversed(children(current)))
 
 
 def read_nodes(path):
