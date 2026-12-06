@@ -35,11 +35,29 @@ test('the TinaCloud admin gets the base headers without the CSP', () => {
 
 test('contact form: same-origin POST and native form submit are allowed', () => {
 	const d = directives(contentSecurityPolicy(null));
-	assert.ok(d['connect-src'].includes("'self'"));
+	assert.equal(d['connect-src'][0], "'self'");
 	assert.deepEqual(d['form-action'], ["'self'"]);
-	assert.ok(d['script-src'].includes('https://www.google.com'));
-	assert.ok(d['script-src'].includes('https://www.gstatic.com/recaptcha/'));
-	assert.ok(d['frame-src'].includes('https://www.google.com/recaptcha/'));
+	// reCAPTCHA v3 loads api.js from www.google.com, which pulls its code
+	// from www.gstatic.com/recaptcha/ and runs in a www.google.com/recaptcha/ frame.
+	assert.deepEqual(d['script-src'], [
+		"'self'",
+		"'unsafe-inline'",
+		'https://www.googletagmanager.com',
+		'https://www.google.com',
+		'https://www.googleadservices.com',
+		'https://www.gstatic.com/recaptcha/',
+		'https://connect.facebook.net',
+		'https://members.har.com',
+		'https://jscloud.net',
+	]);
+	assert.deepEqual(d['frame-src'], [
+		"'self'",
+		'https://www.youtube-nocookie.com',
+		'https://player.vimeo.com',
+		'https://www.googletagmanager.com',
+		'https://www.google.com/recaptcha/',
+		'https://recaptcha.google.com/recaptcha/',
+	]);
 });
 
 test('framing is limited to the same origin', () => {
