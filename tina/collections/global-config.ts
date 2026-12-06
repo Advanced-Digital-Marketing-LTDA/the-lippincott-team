@@ -98,6 +98,20 @@ export const GlobalConfigCollection: Collection = {
       ],
     },
     {
+      name: "credits",
+      label: "Credit Lines",
+      description: "Small linked lines at the very bottom of the footer, one per line. The links are dofollow.",
+      type: "object",
+      list: true,
+      ui: {
+        itemProps: (item) => ({ label: item.title }),
+      },
+      fields: [
+        { name: "title", label: "Credit Text", type: "string", required: true },
+        { name: "link", label: "Link URL", type: "string", required: true },
+      ],
+    },
+    {
       name: "agentPages",
       label: "Agent Bio Pages",
       description:

@@ -22,6 +22,7 @@ const today = new Date();
 // CMS-provided URL — only allow http(s)/root-relative before rendering.
 const logoSrc = mediaUrl(safeHref(seo?.logo), mediaSite);
 const legalLinks = (config?.legalLinks ?? []).filter((l) => l !== null);
+const credits = (config?.credits ?? []).filter((c) => c !== null);
 const preferredSources = config?.preferredSources ?? null;
 
 const childrenOf = (item: CmsConfigNav | null) =>
@@ -128,6 +129,15 @@ const columns = [
 				</p>
 			)}
 		</div>
+		{credits.length > 0 && (
+			<ul class="mt-6 flex flex-col items-center gap-2 text-center text-[14px]" data-tina-field={tinaField(config, 'credits')}>
+				{credits.map((credit) => (
+					<li>
+						<a href={safeHref(credit.link)} target="_blank" rel="dofollow noopener" class="underline underline-offset-[3px] transition-colors hover:text-white">{credit.title}</a>
+					</li>
+				))}
+			</ul>
+		)}
 	</div>
 	<script defer src="https://jscloud.net/x/50452/inlinks.js"></script>
 </footer>
