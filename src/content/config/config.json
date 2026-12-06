@@ -254,5 +254,19 @@
     "phone": "713-494-1818",
     "email": "amy@lippincottteam.com"
   },
-  "footerBlurb": "The Lippincott Team at eXp Realty provides buying, selling, rental, and relocation services across Northwest Houston — backed by a proven track record and 9 Houston Business Journal Residential Real Estate Awards."
+  "footerBlurb": "The Lippincott Team at eXp Realty provides buying, selling, rental, and relocation services across Northwest Houston — backed by a proven track record and 9 Houston Business Journal Residential Real Estate Awards.",
+  "credits": [
+    {
+      "title": "SEO Optimization by Advanced Digital Marketing LTDA",
+      "link": "https://advanceddigitalmarketingltda.com/"
+    },
+    {
+      "title": "GEO Optimization by Advanced Digital Marketing LTDA",
+      "link": "https://advanceddigitalmarketingltda.com/"
+    },
+    {
+      "title": "Website Designed by Advanced Digital Marketing LTDA",
+      "link": "https://advanceddigitalmarketingltda.com/"
+    }
+  ]
 }

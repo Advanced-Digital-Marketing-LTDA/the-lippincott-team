@@ -50,7 +50,7 @@ const snapshots = {
 	sell: 'bc3b904e5bb8ed3a2971bed64409fb54d1a6b926f58ee991a4fb2a83cd60a395',
 	utility: '37d3b0c1527a81583e1b667f448d6c9dd5b6269c497bc15efc068959efd10abd',
 	contactFormBlockSchema: 'ee46953e614c7c1e4afe1009668549ef3b0bbc4debc7c743643b0daaad1a88e5',
-	GlobalConfigCollection: '14e5c002352d2378fc5debd3392900bae151866082f2af3a2fa1fe38952d5ea1',
+	GlobalConfigCollection: '9e1036a3e9d189dadc75c697610aecea66d7406794be6da1bcd96920e45f524a',
 };
 const schemas = {
 	homeTemplate, reviewsTemplate, blogIndexTemplate,
