@@ -121,4 +121,4 @@ EXPOSE 4321
 HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=3 \
   CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||4321)+'/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 ENTRYPOINT ["/app/scripts/deploy/docker-entrypoint.sh"]
-CMD ["node", "./dist/server/entry.mjs"]
+CMD ["node", "./scripts/deploy/server.mjs"]
