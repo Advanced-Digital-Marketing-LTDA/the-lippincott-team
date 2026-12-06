@@ -18,11 +18,10 @@ const directives = (csp) => Object.fromEntries(
 
 test('site pages get every base header plus the CSP', () => {
 	const csp = contentSecurityPolicy(null);
-	const headers = securityHeadersFor('/contact-us/', csp);
-	for (const [name, value] of Object.entries(BASE_SECURITY_HEADERS)) {
-		assert.equal(headers[name], value);
-	}
-	assert.equal(headers['Content-Security-Policy'], csp);
+	assert.deepEqual(securityHeadersFor('/contact-us/', csp), {
+		...BASE_SECURITY_HEADERS,
+		'Content-Security-Policy': csp,
+	});
 });
 
 test('the TinaCloud admin gets the base headers without the CSP', () => {

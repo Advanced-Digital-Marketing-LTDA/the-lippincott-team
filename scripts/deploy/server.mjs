@@ -2,7 +2,6 @@
 // on-demand routes) with HTTP security headers on every response.
 // Astro middleware cannot do this because prerendered pages bypass it.
 import http from 'node:http';
-import { readFileSync } from 'node:fs';
 import { parseCdnBuildRecord } from '../cdn-config.mjs';
 import { contentSecurityPolicy, securityHeadersFor } from './security-headers.mjs';
 
@@ -12,9 +11,8 @@ const { handler } = await import('../../dist/server/entry.mjs');
 
 // The media origin comes from the build record, so the CSP matches the
 // URLs the pages were rendered with.
-const buildRecord = parseCdnBuildRecord(
-	JSON.parse(readFileSync(new URL('../../dist/client/__bunny_config.json', import.meta.url), 'utf8')),
-);
+const { default: bunnyConfig } = await import('../../dist/client/__bunny_config.json', { with: { type: 'json' } });
+const buildRecord = parseCdnBuildRecord(bunnyConfig);
 const csp = contentSecurityPolicy(buildRecord.mediaUrl);
 
 const port = Number(process.env.PORT);
