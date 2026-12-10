@@ -24,16 +24,18 @@ export interface BlogPostingInput {
 
 // Byline + author box: the post's `author` reference wins; posts that never
 // set it fall back to the default author (Amy's team doc, the live site's
-// historical byline). A failed fallback lookup yields no author.
+// historical byline). A failed fallback lookup stops the build, so a post
+// never ships without its byline.
 export async function resolveBlogAuthor<T extends BlogAuthor>(
 	authorRef: unknown,
 	loadDefault: () => Promise<T | null>,
 ): Promise<T | null> {
 	if (authorRef && typeof authorRef === 'object') return authorRef as T;
-	return loadDefault().catch((error: unknown) => {
-		console.warn('[blog-schema] Default author lookup failed; rendering the post without an author.', error);
-		return null;
-	});
+	try {
+		return await loadDefault();
+	} catch (error: unknown) {
+		throw new Error('[blog-schema] Default author lookup failed; refusing to build a post without its byline.', { cause: error });
+	}
 }
 
 // Stable Person @id for a team member: their profile URL plus `#person`. The
