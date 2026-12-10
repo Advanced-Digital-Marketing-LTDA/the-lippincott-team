@@ -452,7 +452,9 @@ const contactPhone = config?.contact?.phone ?? null;
 				vid.dataset.started = '1';
 				vid.preload = 'auto';
 				const p = vid.play();
-				if (p && p.catch) p.catch(() => {});
+				// A refused play() (browser autoplay or data-saver rules) leaves
+				// the poster in place; clear the flag so the next page load retries.
+				if (p && p.catch) p.catch(() => { delete vid.dataset.started; });
 			});
 		};
 		const initHomeHeroVideo = () => {

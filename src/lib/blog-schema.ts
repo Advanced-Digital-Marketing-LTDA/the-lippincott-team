@@ -39,11 +39,22 @@ export function personId(siteUrl: string, slug: string): string {
 	return `${new URL(`/about/${slug}/`, siteUrl).href}#person`;
 }
 
+// Visible byline author as a Person node; null when the post has no author name.
+function buildAuthorNode(author: BlogAuthor | null | undefined, siteUrl: string) {
+	if (!author?.name) return null;
+	const slug = author._sys?.filename;
+	return {
+		'@type': 'Person',
+		// Same @id as the profile page's Person and the homepage employee node.
+		...(slug ? { '@id': personId(siteUrl, slug), url: new URL(`/about/${slug}/`, siteUrl).href } : {}),
+		name: author.name,
+	};
+}
+
 // Author matches the visible byline; publisher references the homepage
 // RealEstateAgent node by @id.
 export function buildBlogPostingJsonLd(input: BlogPostingInput) {
-	const { author } = input;
-	const authorSlug = author?._sys?.filename;
+	const authorNode = buildAuthorNode(input.author, input.siteUrl);
 	// || not ??: Tina returns "" for an editor-cleared optional date.
 	const modifiedDate = input.updatedDate || input.pubDate;
 	return {
@@ -55,17 +66,7 @@ export function buildBlogPostingJsonLd(input: BlogPostingInput) {
 		...(modifiedDate ? { dateModified: new Date(modifiedDate).toISOString() } : {}),
 		...(input.imageUrl ? { image: input.imageUrl } : {}),
 		mainEntityOfPage: new URL(`/blog/${input.filename}/`, input.siteUrl).href,
-		...(author?.name
-			? {
-					author: {
-						'@type': 'Person',
-						// Same @id as the profile page's Person and the homepage employee node.
-						...(authorSlug ? { '@id': personId(input.siteUrl, authorSlug) } : {}),
-						name: author.name,
-						...(authorSlug ? { url: new URL(`/about/${authorSlug}/`, input.siteUrl).href } : {}),
-					},
-				}
-			: {}),
+		...(authorNode ? { author: authorNode } : {}),
 		publisher: {
 			'@type': 'RealEstateAgent',
 			...(input.canonicalSite ? { '@id': `${input.canonicalSite}#team` } : {}),
