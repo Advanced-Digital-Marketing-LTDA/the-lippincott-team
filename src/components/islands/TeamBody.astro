@@ -7,6 +7,7 @@ import { tinaField } from '@tinacms/astro/tina-field';
 import type { CmsTeam } from '../../lib/data';
 import { getConfig, listTeam } from '../../lib/data';
 import { linkTargetAttrs, safeHref, telHref } from '../../lib/url';
+import { personId } from '../../lib/blog-schema';
 import { mdxComponents } from '../mdx/components';
 import ProofStage from '../blocks/ProofStage.astro';
 import GuideActions from '../ui/GuideActions.astro';
@@ -51,9 +52,16 @@ const jsonLd = data && {
 	'@type': 'ProfilePage',
 	mainEntity: {
 		'@type': 'Person',
+		// Same @id as this person's article author node and homepage employee node.
+		...(currentFilename ? { '@id': personId(mediaSite, currentFilename), url: new URL(`/about/${currentFilename}/`, mediaSite).href } : {}),
 		name: data.name,
 		...(data.role ? { jobTitle: data.role } : {}),
-		worksFor: { '@type': 'Organization', name: 'The Lippincott Team at eXp Realty' },
+		// References the homepage RealEstateAgent node, as article publishers do.
+		worksFor: {
+			'@type': 'RealEstateAgent',
+			...(Astro.site ? { '@id': `${Astro.site.href}#team` } : {}),
+			name: 'The Lippincott Team at eXp Realty',
+		},
 		...(data.email ? { email: `mailto:${data.email}` } : {}),
 		...(phoneDigits ? { telephone: `+1${phoneDigits}` } : {}),
 		...(data.photo ? { image: new URL(mediaUrl(data.photo, mediaSite), Astro.url).href } : {}),

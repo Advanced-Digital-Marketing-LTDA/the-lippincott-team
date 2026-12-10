@@ -9,6 +9,7 @@ import { getConfig, getStandalone } from '../lib/data';
 import { islands } from '../lib/islands';
 import { hasRichText, richTextToPlainText } from '../lib/rich-text';
 import { telHref } from '../lib/url';
+import { personId } from '../lib/blog-schema';
 // Shared "Verified Record" (.home-v2) design system — also used by buy/sell.
 import '../styles/v2.css';
 
@@ -54,6 +55,7 @@ const jsonld = [
 			: {}),
 		employee: {
 			'@type': 'Person',
+			'@id': personId(mediaSite, 'amy-lippincott-2'),
 			name: 'Amy Lippincott',
 			jobTitle: 'Broker',
 			url: new URL('/about/amy-lippincott-2/', mediaSite).href,
