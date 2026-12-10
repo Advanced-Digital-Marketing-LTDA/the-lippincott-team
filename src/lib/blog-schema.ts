@@ -33,6 +33,12 @@ export async function resolveBlogAuthor<T extends BlogAuthor>(
 	return loadDefault().catch(() => null);
 }
 
+// Stable Person @id for a team member: their profile URL plus `#person`. The
+// article author, the profile page and the homepage employee node share it.
+export function personId(siteUrl: string, slug: string): string {
+	return `${new URL(`/about/${slug}/`, siteUrl).href}#person`;
+}
+
 // Author matches the visible byline; publisher references the homepage
 // RealEstateAgent node by @id.
 export function buildBlogPostingJsonLd(input: BlogPostingInput) {
@@ -53,6 +59,8 @@ export function buildBlogPostingJsonLd(input: BlogPostingInput) {
 			? {
 					author: {
 						'@type': 'Person',
+						// Same @id as the profile page's Person and the homepage employee node.
+						...(authorSlug ? { '@id': personId(input.siteUrl, authorSlug) } : {}),
 						name: author.name,
 						...(authorSlug ? { url: new URL(`/about/${authorSlug}/`, input.siteUrl).href } : {}),
 					},
