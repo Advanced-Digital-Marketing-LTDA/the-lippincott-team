@@ -30,7 +30,10 @@ export async function resolveBlogAuthor<T extends BlogAuthor>(
 	loadDefault: () => Promise<T | null>,
 ): Promise<T | null> {
 	if (authorRef && typeof authorRef === 'object') return authorRef as T;
-	return loadDefault().catch(() => null);
+	return loadDefault().catch((error: unknown) => {
+		console.warn('[blog-schema] Default author lookup failed; rendering the post without an author.', error);
+		return null;
+	});
 }
 
 // Stable Person @id for a team member: their profile URL plus `#person`. The

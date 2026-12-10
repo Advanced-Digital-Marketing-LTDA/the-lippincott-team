@@ -174,7 +174,11 @@ const assurances = editedAssurances.length > 0 ? editedAssurances : [
 			if (!form || form.dataset.bound) return;
 			form.dataset.bound = '1';
 			const siteKey = form.dataset.recaptchaSiteKey;
-			if (siteKey) form.addEventListener('focusin', () => loadRecaptcha(siteKey).catch(() => {}), { once: true });
+			// A failed preload is logged; loadRecaptcha clears its cached promise on
+			// error, so the submit handler tries again and shows any failure.
+			if (siteKey) form.addEventListener('focusin', () => {
+				loadRecaptcha(siteKey).catch((error) => console.warn('[contact] reCAPTCHA preload failed; retrying on submit.', error));
+			}, { once: true });
 			const showError = (message: string) => {
 				if (!errorBox) return;
 				errorBox.textContent = message;
@@ -202,10 +206,15 @@ const assurances = editedAssurances.length > 0 ? editedAssurances : [
 						window.location.assign(response.url);
 						return;
 					}
-					const payload = await response.json().catch(() => null);
+					// A non-JSON error body falls back to the generic message below.
+					const payload = await response.json().catch((error) => {
+						console.warn(`[contact] /api/contact returned ${response.status} without a JSON body.`, error);
+						return null;
+					});
 					failed = true;
 					showError(payload?.error ?? 'Something went wrong. Please try again, or call or text us directly.');
-				} catch {
+				} catch (error) {
+					console.error('[contact] Submission failed before a response arrived.', error);
 					failed = true;
 					showError('Network error. Please check your connection and try again.');
 				} finally {
