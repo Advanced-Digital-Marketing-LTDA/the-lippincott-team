@@ -304,3 +304,11 @@
 		transition: none;
 	}
 }
+
+/* LIP-90: below lg the fixed 56px call bar covers the bottom of the viewport;
+   keep elements that keyboard focus scrolls into view clear of it. */
+@media (max-width: 1023px) {
+	html {
+		scroll-padding-bottom: 3.5rem;
+	}
+}

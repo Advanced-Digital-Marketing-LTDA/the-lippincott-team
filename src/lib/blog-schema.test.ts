@@ -30,7 +30,7 @@ test('a post with complete metadata emits a full BlogPosting', () => {
 		dateModified: '2026-06-22T20:56:12.000Z',
 		image: 'https://thelippincottteam.com/uploads/2026/06/pricing.webp',
 		mainEntityOfPage: 'https://thelippincottteam.com/blog/how-real-estate-agents-price-homes/',
-		author: { '@type': 'Person', name: 'Ryan Zimmerman', url: 'https://thelippincottteam.com/about/ryan-zimmerman/' },
+		author: { '@type': 'Person', '@id': 'https://thelippincottteam.com/about/ryan-zimmerman/#person', name: 'Ryan Zimmerman', url: 'https://thelippincottteam.com/about/ryan-zimmerman/' },
 		publisher: { '@type': 'RealEstateAgent', '@id': 'https://thelippincottteam.com/#team', name: 'The Lippincott Team' },
 	});
 });
@@ -54,11 +54,12 @@ test('author is the post author when set, else the default, and links to the abo
 	assert.equal(fallback, amy);
 	// The same resolved object feeds the visible byline and the JSON-LD.
 	const ld = buildBlogPostingJsonLd({ ...fullPost, author: fallback });
-	assert.deepEqual(ld.author, { '@type': 'Person', name: 'Amy Lippincott', url: 'https://thelippincottteam.com/about/amy-lippincott-2/' });
-	// A failed default lookup yields no author rather than a broken node.
-	const failed = await resolveBlogAuthor(null, () => Promise.reject(new Error('offline')));
-	assert.equal(failed, null);
-	assert.equal('author' in buildBlogPostingJsonLd({ ...fullPost, author: failed }), false);
+	assert.deepEqual(ld.author, { '@type': 'Person', '@id': 'https://thelippincottteam.com/about/amy-lippincott-2/#person', name: 'Amy Lippincott', url: 'https://thelippincottteam.com/about/amy-lippincott-2/' });
+	// A failed default lookup stops the build instead of dropping the byline.
+	const offline = new Error('offline');
+	await assert.rejects(resolveBlogAuthor(null, () => Promise.reject(offline)), (error: Error) => error.cause === offline && /byline/.test(error.message));
+	// No author at all omits the node rather than emitting a broken one.
+	assert.equal('author' in buildBlogPostingJsonLd({ ...fullPost, author: null }), false);
 });
 
 test('publisher references the homepage RealEstateAgent #team node', () => {

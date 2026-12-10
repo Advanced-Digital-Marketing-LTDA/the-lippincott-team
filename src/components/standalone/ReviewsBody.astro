@@ -86,7 +86,7 @@ const featuredReviews = (featured?.reviews ?? []).filter((r) => r !== null);
 					</div>
 				)}
 				{featuredReviews.length > 0 && (
-				<div class="carousel reveal" data-reviews-carousel aria-roledescription="carousel" aria-label="Featured client reviews">
+				<div class="carousel reveal" data-reviews-carousel role="region" aria-roledescription="carousel" aria-label="Featured client reviews">
 					<div class="car-viewport">
 						<div class="car-track" data-car-track data-tina-field={tinaField(featured, 'reviews')}>
 							{featuredReviews.map((review, i) => (
@@ -104,7 +104,7 @@ const featuredReviews = (featured?.reviews ?? []).filter((r) => r !== null);
 						<>
 							<button type="button" class="car-arrow prev" data-car-prev aria-label="Previous review">&#8592;</button>
 							<button type="button" class="car-arrow next" data-car-next aria-label="Next review">&#8594;</button>
-							<div class="car-dots" data-car-dots aria-label="Choose review"></div>
+							<div class="car-dots" data-car-dots role="group" aria-label="Choose review"></div>
 						</>
 					)}
 				</div>

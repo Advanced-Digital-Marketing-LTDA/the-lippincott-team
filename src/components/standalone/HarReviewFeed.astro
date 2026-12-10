@@ -9,7 +9,6 @@ const { memberNumber, profileUrl } = Astro.props;
 	style="display:block"
 	data-member-number={memberNumber}
 	data-profile-url={profileUrl}
-	aria-live="polite"
 ></har-review-feed>
 
 <script>
@@ -53,6 +52,13 @@ const { memberNumber, profileUrl } = Astro.props;
 								node.setAttribute('rel', 'noopener');
 							}
 						}
+					});
+					// The comments list scrolls inside a fixed-height box; make it
+					// reachable and scrollable by keyboard (LIP-90).
+					body.querySelectorAll<HTMLElement>('div[style*="overflow-y:auto"], div[style*="overflow-y: auto"]').forEach((box) => {
+						box.tabIndex = 0;
+						box.setAttribute('role', 'region');
+						box.setAttribute('aria-label', 'HAR client reviews');
 					});
 					frame.onload = null;
 					this.frame = null;

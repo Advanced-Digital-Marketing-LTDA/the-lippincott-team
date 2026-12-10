@@ -87,8 +87,8 @@ const assurances = editedAssurances.length > 0 ? editedAssurances : [
 					</div>
 					<div>
 						<label for="contact-phone" class={labelClasses}>{nb(form?.phoneLabel, 'Phone')}</label>
-						<input id="contact-phone" name="phone" type="tel" autocomplete="tel" placeholder={nb(form?.phonePlaceholder, '(713) 555-0142')} class={fieldClasses} />
-						{showPhoneHint && <span class="mt-1.5 block text-xs text-muted-foreground">{nb(phoneHint, 'Optional, but fastest for scheduling.')}</span>}
+						<input id="contact-phone" name="phone" type="tel" autocomplete="tel" placeholder={nb(form?.phonePlaceholder, '(713) 555-0142')} aria-describedby={showPhoneHint ? 'contact-phone-hint' : undefined} class={fieldClasses} />
+						{showPhoneHint && <span id="contact-phone-hint" class="mt-1.5 block text-xs text-muted-foreground">{nb(phoneHint, 'Optional, but fastest for scheduling.')}</span>}
 					</div>
 					<div class="sm:col-span-2">
 						<label for="contact-email" class={labelClasses}>{nb(form?.emailLabel, 'Email')} <span aria-hidden="true" class="text-primary">*</span></label>
@@ -174,7 +174,11 @@ const assurances = editedAssurances.length > 0 ? editedAssurances : [
 			if (!form || form.dataset.bound) return;
 			form.dataset.bound = '1';
 			const siteKey = form.dataset.recaptchaSiteKey;
-			if (siteKey) form.addEventListener('focusin', () => loadRecaptcha(siteKey).catch(() => {}), { once: true });
+			// A failed preload is logged; loadRecaptcha clears its cached promise on
+			// error, so the submit handler tries again and shows any failure.
+			if (siteKey) form.addEventListener('focusin', () => {
+				loadRecaptcha(siteKey).catch((error) => console.warn('[contact] reCAPTCHA preload failed; retrying on submit.', error));
+			}, { once: true });
 			const showError = (message: string) => {
 				if (!errorBox) return;
 				errorBox.textContent = message;
@@ -182,7 +186,11 @@ const assurances = editedAssurances.length > 0 ? editedAssurances : [
 			};
 			form.addEventListener('submit', async (event) => {
 				event.preventDefault();
+				// Clear the old message too, so a repeat of the same error is
+				// announced again by the role="alert" box (LIP-90).
+				if (errorBox) errorBox.textContent = '';
 				errorBox?.classList.add('hidden');
+				let failed = false;
 				const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
 				if (button) button.disabled = true;
 				try {
@@ -198,12 +206,24 @@ const assurances = editedAssurances.length > 0 ? editedAssurances : [
 						window.location.assign(response.url);
 						return;
 					}
-					const payload = await response.json().catch(() => null);
+					// A non-JSON error body falls back to the generic message below.
+					const payload = await response.json().catch((error) => {
+						console.warn(`[contact] /api/contact returned ${response.status} without a JSON body.`, error);
+						return null;
+					});
+					failed = true;
 					showError(payload?.error ?? 'Something went wrong. Please try again, or call or text us directly.');
-				} catch {
+				} catch (error) {
+					console.error('[contact] Submission failed before a response arrived.', error);
+					failed = true;
 					showError('Network error. Please check your connection and try again.');
 				} finally {
-					if (button) button.disabled = false;
+					if (button) {
+						button.disabled = false;
+						// Disabling the focused button drops focus to <body>; put it
+						// back after an error so keyboard users can retry (LIP-90).
+						if (failed) button.focus();
+					}
 				}
 			});
 		};
