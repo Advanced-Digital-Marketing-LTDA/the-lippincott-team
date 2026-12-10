@@ -17,16 +17,8 @@
   },
   "legalLinks": [
     {
-      "title": "Privacy Policy",
-      "link": "/privacy-policy/"
-    },
-    {
       "title": "Cookie Preferences",
       "link": "/opt-out-preferences/"
-    },
-    {
-      "title": "Terms and Conditions",
-      "link": "/terms-and-conditions/"
     }
   ],
   "agentPages": {
