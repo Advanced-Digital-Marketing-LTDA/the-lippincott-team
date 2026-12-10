@@ -66,8 +66,8 @@
 .home-v2 .trust .t-item{display:flex;align-items:center;gap:12px}
 .home-v2 .trust .stars{color:var(--gold);letter-spacing:2px;font-size:15px}
 .home-v2 .trust .name{font-weight:700;color:var(--ink);font-size:15px}
-.home-v2 .trust .sub{font-size:12.5px;color:var(--muted)}
-.home-v2 .trust .lead{font-size:13px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;font-weight:600}
+.home-v2 .trust .sub{font-size:12.5px;color:#6a6870}
+.home-v2 .trust .lead{font-size:13px;color:#6a6870;letter-spacing:.06em;text-transform:uppercase;font-weight:600}
 @media(max-width:640px){
 	.home-v2 .trust-inner{flex-direction:column;align-items:center;gap:22px;padding:30px 24px;text-align:center}
 	.home-v2 .trust .t-item{flex-direction:column;align-items:center;gap:6px;text-align:center}
