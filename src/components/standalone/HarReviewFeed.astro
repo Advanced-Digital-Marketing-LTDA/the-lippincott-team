@@ -9,7 +9,6 @@ const { memberNumber, profileUrl } = Astro.props;
 	style="display:block"
 	data-member-number={memberNumber}
 	data-profile-url={profileUrl}
-	aria-live="polite"
 ></har-review-feed>
 
 <script>
@@ -57,6 +56,13 @@ const { memberNumber, profileUrl } = Astro.props;
 					frame.onload = null;
 					this.frame = null;
 					this.replaceChildren(...body.childNodes);
+					// The comments list scrolls inside a fixed-height box; make it
+					// reachable and scrollable by keyboard (LIP-90).
+					this.querySelectorAll<HTMLElement>('div[style*="overflow-y:auto"], div[style*="overflow-y: auto"]').forEach((box) => {
+						box.tabIndex = 0;
+						box.setAttribute('role', 'region');
+						box.setAttribute('aria-label', 'HAR client reviews');
+					});
 				};
 				frame.srcdoc = '<!doctype html><html><head><base href="https://members.har.com/"></head><body>'
 					+ '<script src="https://members.har.com/realtor-agent-rating/api/default.cfm?member_number='

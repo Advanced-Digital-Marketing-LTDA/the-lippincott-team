@@ -242,7 +242,24 @@ const logoSrcset =
 			}
 		});
 		document.addEventListener('keydown', (e) => {
-			if (e.key === 'Escape') setOpen(false);
+			if (e.key !== 'Escape') return;
+			const btn = document.getElementById('mobile-menu-toggle');
+			const panel = document.getElementById('mobile-menu-panel');
+			// Return focus to the toggle when Escape closes the menu from inside
+			// it, so focus is not lost on the now-inert panel (LIP-90).
+			const focusInPanel = Boolean(panel && panel.contains(document.activeElement));
+			const wasOpen = btn?.getAttribute('aria-expanded') === 'true';
+			setOpen(false);
+			if (wasOpen && focusInPanel) btn.focus();
+		});
+		// Close the open menu when keyboard focus leaves the header, so Tab
+		// never lands on page content hidden behind the panel (LIP-90).
+		document.addEventListener('focusout', (e) => {
+			const btn = document.getElementById('mobile-menu-toggle');
+			if (btn?.getAttribute('aria-expanded') !== 'true') return;
+			const header = btn.closest('header');
+			const next = e.relatedTarget;
+			if (header && next instanceof Node && !header.contains(next)) setOpen(false);
 		});
 		// Above the desktop-nav breakpoint the panel is display:none — close
 		// the menu on the way up so body overflow never stays locked with no

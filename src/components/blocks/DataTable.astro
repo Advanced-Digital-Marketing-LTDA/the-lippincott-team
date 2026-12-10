@@ -36,7 +36,7 @@ const anchorId = data.anchorId?.trim().replace(/^#/, '') || undefined;
 			</div>
 		)}
 		{rows.length > 0 && (
-			<div class="overflow-x-auto">
+			<div class="overflow-x-auto" role="region" tabindex="0" aria-label={tableCaption}>
 				<table class="w-full border-collapse">
 					<caption class="sr-only">{tableCaption}</caption>
 					{headers.length > 0 && (
