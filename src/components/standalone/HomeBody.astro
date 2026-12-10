@@ -50,7 +50,12 @@ const contactPhone = config?.contact?.phone ?? null;
 <div class="home-v2">
 	{hero && (
 		<section class="hero" data-tina-field={tinaField(data, 'hero')}>
-			<video autoplay muted loop playsinline poster={mediaUrl(heroPoster, mediaSite)}>
+			{/* LIP-39: no autoplay attribute, so the 3 MB MP4 does not compete
+			    with the poster (the LCP image) for bandwidth. The script below
+			    starts the video once the page has loaded, and leaves the poster
+			    in place under prefers-reduced-motion (LIP-90). Muted and
+			    decorative, so it is hidden from assistive tech. */}
+			<video class="home-hero-video" muted loop playsinline preload="none" aria-hidden="true" poster={mediaUrl(heroPoster, mediaSite)}>
 				{hero.video && <source src={mediaUrl(hero.video, mediaSite)} type="video/mp4" />}
 			</video>
 			<div class="hero-inner">
@@ -437,3 +442,26 @@ const contactPhone = config?.contact?.phone ?? null;
 	)}
 </div>
 )}
+<script is:inline>
+	if (!window.__homeHeroVideoBound) {
+		window.__homeHeroVideoBound = true;
+		const startHomeHeroVideo = () => {
+			if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+			document.querySelectorAll('.home-hero-video').forEach((vid) => {
+				if (vid.dataset.started) return;
+				vid.dataset.started = '1';
+				vid.preload = 'auto';
+				const p = vid.play();
+				// A refused play() (browser autoplay or data-saver rules) leaves
+				// the poster in place; clear the flag so the next page load retries.
+				if (p && p.catch) p.catch(() => { delete vid.dataset.started; });
+			});
+		};
+		const initHomeHeroVideo = () => {
+			if (document.readyState === 'complete') startHomeHeroVideo();
+			else window.addEventListener('load', startHomeHeroVideo, { once: true });
+		};
+		// astro:page-load fires on first load and after each ClientRouter swap.
+		document.addEventListener('astro:page-load', initHomeHeroVideo);
+	}
+</script>
