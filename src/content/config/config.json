@@ -15,7 +15,12 @@
     "label": "Add to Preferred Sources",
     "link": "https://www.google.com/preferences/source?q=thelippincottteam.com"
   },
-  "legalLinks": [],
+  "legalLinks": [
+    {
+      "title": "Privacy and terms",
+      "link": "/about/"
+    }
+  ],
   "agentPages": {
     "eyebrow": "Meet your local expert",
     "workHeading": "Work with **{name} directly.**",
