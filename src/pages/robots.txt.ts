@@ -8,7 +8,9 @@ export const prerender = true;
 // crawlers at the production domain (e.g. on deploy previews/staging).
 export function GET({ site }: APIContext) {
 	const origin = (site ?? new URL('https://thelippincottteam.com')).origin;
-	const body = `User-agent: *
+	const body = `User-agent: OAI-AdsBot
+User-agent: OAI-SearchBot
+User-agent: *
 Allow: /
 Disallow: /admin/
 Disallow: /api/
