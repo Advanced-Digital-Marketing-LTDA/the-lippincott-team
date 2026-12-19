@@ -81,7 +81,7 @@ Score each valid capture on these five fields:
 
 - **Denominator:** valid captures for that engine, prompt group or wave. Report it with every rate, e.g. "Cited 4/27".
 - **Invalid capture:** an error, refusal, CAPTCHA, login wall or rate limit, or an answer cut off before it finished. Retry once within the same run window. If it fails again, mark it invalid, leave it out of the denominator and report the number of invalid captures next to the denominator.
-- **Grouping:** report each engine on its own, by category (P01–P03, P04–P06, P07–P08, P09–P10, P11–P12) and overall. Don't average across engines without also showing each engine's numbers.
+- **Grouping:** report each engine on its own, by category (agent selection P01–P03, city fit P04–P05, comparison P06, new construction P07–P08, selling P09–P10, brand verification P11–P12) and overall. Don't average across engines without also showing each engine's numbers.
 - **Comparing waves:** compare waves that ran on the same panel version. Any edit to a prompt or setting makes a new version, and you don't compare results across versions.
 
 ## Approval gate
