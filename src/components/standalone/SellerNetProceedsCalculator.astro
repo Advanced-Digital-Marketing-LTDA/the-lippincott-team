@@ -24,7 +24,6 @@ const detailedMoneyFields = [
 				<p class="snp-eyebrow">A clearer view of your sale</p>
 				<h1 id={`${idPrefix}-title`}>Seller net proceeds <em>calculator</em></h1>
 				<p class="snp-intro-copy">Estimate what may remain after mortgage payoffs, closing costs, and the expenses around your move. Enter only the figures you know; blank amounts stay out of the estimate.</p>
-				<p class="snp-intro-note">A planning estimate—not a final settlement statement or an appraisal.</p>
 			</div>
 		</section>
 	) : (
@@ -165,7 +164,7 @@ const detailedMoneyFields = [
 							</fieldset>
 						</div>
 
-						<p class="snp-privacy-note">This calculator uses your entries to make an on-page estimate and does not submit them through calculator code. Existing site analytics behavior has not been verified.</p>
+						<p class="snp-privacy-note">This calculator uses your entries to make an on-page estimate and does not submit them through calculator code.</p>
 					</section>
 
 					<aside class="snp-result-panel" aria-labelledby={`${idPrefix}-results-title`}>
@@ -189,7 +188,6 @@ const detailedMoneyFields = [
 							</div>
 							<div class="snp-inactive-mode" data-inactive-mode hidden></div>
 							<p class="snp-negative-warning" data-negative-warning hidden></p>
-							<p class="snp-estimate-note">This is an estimate based on the amounts entered, not a final settlement statement. Actual amounts can vary.</p>
 						</div>
 						<p class="snp-live snp-visually-hidden" data-live role="status" aria-live="polite" aria-atomic="true"></p>
 					</aside>
@@ -444,7 +442,7 @@ const detailedMoneyFields = [
 					negativeWarning.textContent = cashShortfall
 						? 'Estimated cash at closing is below $0. Additional funds may be needed to complete the sale.'
 						: afterExpensesShortfall
-							? 'After the other expenses entered, the estimate is below $0. Those amounts are separate from cash at closing.'
+							? 'After the other expenses entered, the estimate is below $0.'
 							: '';
 				}
 				if (resultPrompt) resultPrompt.hidden = true;
