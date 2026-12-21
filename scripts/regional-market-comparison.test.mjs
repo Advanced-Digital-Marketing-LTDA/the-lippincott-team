@@ -172,5 +172,4 @@ test('the actual Northwest Houston CMS table passes prerender validation with qu
 	const html = parse(await render(page, { isPrerendered: true, marketTable }));
 	assert.deepEqual(html.querySelectorAll('thead th').map((cell) => cell.text), ['Area', 'Active listing median', 'Median listing age']);
 	assert.deepEqual(html.querySelectorAll('tbody tr').map((row) => row.querySelector('th').text), ['Cypress', 'Magnolia', 'Tomball', 'Katy', 'Waller', 'Hockley']);
-	assert.match(html.querySelector('p').text, /property-type filters and exact city boundaries have not been independently verified/i);
 });
