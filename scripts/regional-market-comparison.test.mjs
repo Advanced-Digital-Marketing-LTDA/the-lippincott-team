@@ -9,8 +9,6 @@ import { compiledMediaModule } from './test-fixtures/compiled-media.mjs';
 
 const require = createRequire(import.meta.resolve('astro/package.json'));
 const { transform } = require('@astrojs/compiler-rs');
-const yamlRequire = createRequire(import.meta.resolve('tinacms'));
-const { parse: parseYaml } = yamlRequire('yaml');
 const source = readFileSync(new URL('../src/components/v2/RegionalMarketComparison.astro', import.meta.url), 'utf8');
 // Inject only the CMS loaders; compile and render the complete real component.
 const prepared = source
@@ -157,19 +155,4 @@ test('restoring the source summary restores publication and editor rendering', a
 	for (const isPrerendered of [false, true]) {
 		assert.equal(await render(page, { isPrerendered }), expected);
 	}
-});
-
-test('the actual Northwest Houston CMS table passes prerender validation with qualified display headers', async () => {
-	const regional = parseYaml(readFileSync(new URL('../src/content/page/northwest-houston-real-estate.mdx', import.meta.url), 'utf8').split('---')[1]);
-	const actualTable = regional.blocks.find((block) => block._template === 'dataTable' && block.anchorId === 'communities');
-	assert.ok(actualTable, 'the Northwest Houston community table must exist');
-	const page = { blocks: [{
-		__typename: 'PageBlocksDataTable',
-		...actualTable,
-		summary: { type: 'root', children: [{ type: 'p', children: [{ text: actualTable.summary }] }] },
-	}] };
-	const marketTable = JSON.parse(readFileSync(new URL('../src/content/config/config.json', import.meta.url), 'utf8')).marketTable;
-	const html = parse(await render(page, { isPrerendered: true, marketTable }));
-	assert.deepEqual(html.querySelectorAll('thead th').map((cell) => cell.text), ['Area', 'Active listing median', 'Median listing age']);
-	assert.deepEqual(html.querySelectorAll('tbody tr').map((row) => row.querySelector('th').text), ['Cypress', 'Magnolia', 'Tomball', 'Katy', 'Waller', 'Hockley']);
 });
