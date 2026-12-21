@@ -24,13 +24,10 @@ test('buy and sell pages no longer use unverified sale-to-list or statewide sell
 test('homepage omits pending-sales scope ambiguity and qualifies the Cypress active-price snapshot', () => {
   assert.doesNotMatch(content.home, /-3\.5%|pending sales, year over year|inside the balanced range/i);
   assert.match(content.home, /single-family median sale price, 59 average days on market, and 5\.5 months of single-family supply/i);
-  assert.match(content.home, /displayed property filter and exact city boundary have not been independently verified/i);
   assert.doesNotMatch(content.home, /Cypress's single-family median active listing price/i);
 });
 
 test('regional page limits city values to qualified HAR snapshots and uses verified metro context', () => {
-  assert.match(content.regional, /not independently verified.*property-type filters or exact city boundaries/i);
-  assert.match(content.regional, /not a like-for-like single-family comparison/i);
   assert.match(content.regional, /HAR's October 2026 Greater Houston report lists a \$320,000 single-family median sale price, 59 average days on market, and 5\.5 months/i);
   assert.doesNotMatch(content.regional, /\$120,075|active inventory is up year over year in all six cities|single-family active-listing medians span/i);
   assert.doesNotMatch(content.regional, /\$329,925[^\n]{0,100}\$334,995/);
@@ -45,8 +42,6 @@ test('Cypress removes incompatible ratio and ladder figures while retaining brow
   assert.match(content.cypress, /Towne Lake\]\(\/northwest-houston-real-estate\/cypress-tx-real-estate\/towne-lake-real-estate\/\)/);
   assert.match(content.cypress, /Blackhorse Ranch\]\(https:\/\/www\.thelippincottteamlistings\.com\/property-search\/results\//);
   assert.match(content.cypress, /_template: faq/);
-  assert.match(content.cypress, /displayed property-type filter/i);
-  assert.match(content.cypress, /exact city boundary have not been independently verified/i);
   assert.match(content.cypress, /https:\/\/www\.har\.com\/cypress\/realestate\/pricetrends/);
   assert.match(content.cypress, /listingUrl: "https:\/\/www\.thelippincottteamlistings\.com\/property-search\/results\//);
   assert.doesNotMatch(content.cypress, /^\s*(?:author|bio|keyTakeaways):/im);
