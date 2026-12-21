@@ -21,13 +21,13 @@ test('buy and sell pages no longer use unverified sale-to-list or statewide sell
   assert.doesNotMatch(content.sell, /28 to 31 in August|balanced market/i);
 });
 
-test('homepage omits pending-sales scope ambiguity and qualifies the Cypress active-price snapshot', () => {
+test('homepage omits pending-sales scope ambiguity and states the Cypress active-price snapshot', () => {
   assert.doesNotMatch(content.home, /-3\.5%|pending sales, year over year|inside the balanced range/i);
   assert.match(content.home, /single-family median sale price, 59 average days on market, and 5\.5 months of single-family supply/i);
   assert.doesNotMatch(content.home, /Cypress's single-family median active listing price/i);
 });
 
-test('regional page limits city values to qualified HAR snapshots and uses verified metro context', () => {
+test('regional page limits city values to HAR snapshots and uses verified metro context', () => {
   assert.match(content.regional, /HAR's October 2026 Greater Houston report lists a \$320,000 single-family median sale price, 59 average days on market, and 5\.5 months/i);
   assert.doesNotMatch(content.regional, /\$120,075|active inventory is up year over year in all six cities|single-family active-listing medians span/i);
   assert.doesNotMatch(content.regional, /\$329,925[^\n]{0,100}\$334,995/);
