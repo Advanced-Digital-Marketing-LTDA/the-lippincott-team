@@ -9,6 +9,7 @@ import { getConfig, getStandalone } from '../lib/data';
 import { islands } from '../lib/islands';
 import { hasRichText, richTextToPlainText } from '../lib/rich-text';
 import { telHref } from '../lib/url';
+import { HERO_MOBILE_MEDIA } from '../lib/hero-media';
 import { personId } from '../lib/blog-schema';
 // Shared "Verified Record" (.home-v2) design system — also used by buy/sell.
 import '../styles/v2.css';
@@ -101,8 +102,10 @@ const jsonld = [
 	image={data.socialImage ?? undefined}
 >
 	{/* The hero video's poster is the LCP image — discover it from the HTML head
-	    instead of waiting for the <video> element to be parsed. */}
-	{data.hero?.poster && <link slot="head" rel="preload" as="image" href={mediaUrl(data.hero.poster, mediaSite)} fetchpriority="high" />}
+	    instead of waiting for the hero markup to be parsed. Each device
+	    preloads only its own poster. */}
+	{data.hero?.posterMobile && <link slot="head" rel="preload" as="image" href={mediaUrl(data.hero.posterMobile, mediaSite)} media={HERO_MOBILE_MEDIA} fetchpriority="high" />}
+	{data.hero?.poster && <link slot="head" rel="preload" as="image" href={mediaUrl(data.hero.poster, mediaSite)} media={data.hero.posterMobile ? `not all and ${HERO_MOBILE_MEDIA}` : undefined} fetchpriority="high" />}
 	{jsonld.map((entry) => <script type="application/ld+json" is:inline set:html={JSON.stringify(entry).replace(/</g, '\\u003c')} />)}
 
 	<TinaIsland name="standalone" wrapper={islands.standalone.wrapper} params={{ slug: 'home' }} primary>
