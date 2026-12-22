@@ -104,7 +104,7 @@ const jsonld = [
 	{/* The hero video's poster is the LCP image — discover it from the HTML head
 	    instead of waiting for the hero markup to be parsed. Each device
 	    preloads only its own poster. */}
-	{data.hero?.posterMobile && <link slot="head" rel="preload" as="image" href={mediaUrl(data.hero.posterMobile, mediaSite)} media={HERO_MOBILE_MEDIA} fetchpriority="high" />}
+	{data.hero?.poster && data.hero.posterMobile && <link slot="head" rel="preload" as="image" href={mediaUrl(data.hero.posterMobile, mediaSite)} media={HERO_MOBILE_MEDIA} fetchpriority="high" />}
 	{data.hero?.poster && <link slot="head" rel="preload" as="image" href={mediaUrl(data.hero.poster, mediaSite)} media={data.hero.posterMobile ? `not all and ${HERO_MOBILE_MEDIA}` : undefined} fetchpriority="high" />}
 	{jsonld.map((entry) => <script type="application/ld+json" is:inline set:html={JSON.stringify(entry).replace(/</g, '\\u003c')} />)}
 

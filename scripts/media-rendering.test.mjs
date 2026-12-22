@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import { sanitizeHref, sanitizeImageSrc } from '@tinacms/astro/sanitize';
 import { parseCdnConfig, resolveMediaUrl } from './cdn-config.mjs';
 import { isExternal, safeHref } from '../src/lib/url.ts';
+import { HERO_MOBILE_MEDIA } from '../src/lib/hero-media.ts';
 
 const site = 'https://thelippincottteam.com';
 const path = '/uploads/2026/Photo%20One.webp?version=2#view';
@@ -68,3 +69,25 @@ for (const mode of ['full-site', 'media-only']) {
     }
   });
 }
+
+test('phones and larger screens each select only their own hero files', () => {
+  const home = read('components/standalone/HomeBody.astro');
+  const index = read('pages/index.astro');
+  const tags = (source, tag, field) => [...source.matchAll(new RegExp(`<${tag} [^>]*mediaUrl\\(${field.replaceAll('.', '\\.')}, [^>]*>`, 'g'))];
+  const mediaOf = (source, tag, field, scope) => {
+    const found = tags(source, tag, field);
+    assert.equal(found.length, 1, `${field}: expected one <${tag}>`);
+    const expression = /\bmedia=\{(.+?)\} (?:src|srcset|fetchpriority)=/.exec(found[0][0])?.[1];
+    return expression && runInNewContext(expression, { HERO_MOBILE_MEDIA, ...scope });
+  };
+  const withMobile = { data: { hero: { poster: path, posterMobile: path } } };
+  const withoutMobile = { data: { hero: { poster: path } } };
+
+  assert.equal(mediaOf(home, 'source', 'hero.posterMobile'), HERO_MOBILE_MEDIA);
+  assert.equal(mediaOf(home, 'source', 'hero.videoMobile'), HERO_MOBILE_MEDIA);
+  assert.equal(mediaOf(index, 'link', 'data.hero.posterMobile', withMobile), HERO_MOBILE_MEDIA);
+  assert.equal(mediaOf(index, 'link', 'data.hero.poster', withMobile), `not all and ${HERO_MOBILE_MEDIA}`);
+  assert.equal(mediaOf(index, 'link', 'data.hero.poster', withoutMobile), undefined);
+  // Browsers play the first matching source, so the phone video must come first.
+  assert.ok(tags(home, 'source', 'hero.videoMobile')[0].index < tags(home, 'source', 'hero.video')[0].index);
+});
