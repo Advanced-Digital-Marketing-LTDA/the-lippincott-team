@@ -11,6 +11,7 @@ import { getConfig, type CmsStandalone } from '../../lib/data';
 import { linkTargetAttrs, safeHref, telHref } from '../../lib/url';
 import { splitHeading } from '../../lib/split-heading';
 import { hasRichText } from '../../lib/rich-text';
+import { HERO_MOBILE_MEDIA } from '../../lib/hero-media';
 
 interface Props { data?: Extract<CmsStandalone, { __typename: 'StandaloneHome' }> | null }
 const { data } = Astro.props;
@@ -41,7 +42,6 @@ const commCardSizes =
 	'(min-width: 1200px) 276px, (min-width: 901px) calc((100vw - 96px) / 4), (min-width: 541px) calc((100vw - 64px) / 2), calc(100vw - 48px)';
 
 const extAttrs = (link?: string | null) => linkTargetAttrs(link);
-const heroPoster = hero?.poster ?? undefined;
 const contactEmail = finalCta?.email?.trim() ? finalCta.email : (config?.contact?.email ?? null);
 const contactPhone = config?.contact?.phone ?? null;
 ---
@@ -55,7 +55,16 @@ const contactPhone = config?.contact?.phone ?? null;
 			    starts the video once the page has loaded, and leaves the poster
 			    in place under prefers-reduced-motion (LIP-90). Muted and
 			    decorative, so it is hidden from assistive tech. */}
-			<video class="home-hero-video" muted loop playsinline preload="none" aria-hidden="true" poster={mediaUrl(heroPoster, mediaSite)}>
+			{/* The poster is a <picture> behind the video because a video poster
+			    can't vary by screen size; phones get portrait crops of both. */}
+			{hero.poster && (
+				<picture>
+					{hero.posterMobile && <source media={HERO_MOBILE_MEDIA} srcset={mediaUrl(hero.posterMobile, mediaSite)} />}
+					<img class="home-hero-poster" src={mediaUrl(hero.poster, mediaSite)} alt="" fetchpriority="high" />
+				</picture>
+			)}
+			<video class="home-hero-video" muted loop playsinline preload="none" aria-hidden="true">
+				{hero.videoMobile && <source media={HERO_MOBILE_MEDIA} src={mediaUrl(hero.videoMobile, mediaSite)} type="video/mp4" />}
 				{hero.video && <source src={mediaUrl(hero.video, mediaSite)} type="video/mp4" />}
 			</video>
 			<div class="hero-inner">

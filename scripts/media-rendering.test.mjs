@@ -11,7 +11,7 @@ const site = 'https://thelippincottteam.com';
 const path = '/uploads/2026/Photo%20One.webp?version=2#view';
 const read = name => readFileSync(new URL(`../src/${name}`, import.meta.url), 'utf8');
 const cases = {
-  'components/standalone/HomeBody.astro': ['hero.video', 'team.video', 'team.videoPoster', 'testi.video', 'testi.videoPoster', 'card.image'],
+  'components/standalone/HomeBody.astro': ['hero.video', 'hero.videoMobile', 'hero.poster', 'hero.posterMobile', 'team.video', 'team.videoPoster', 'testi.video', 'testi.videoPoster', 'card.image'],
   'components/standalone/BuySellBody.astro': ['hero.image'],
   'components/standalone/BlogIndexBody.astro': ['post.heroImage'],
   'components/islands/BlogBody.astro': ['author.photo', 'data.heroImage', 'post.heroImage'],
@@ -28,7 +28,7 @@ const cases = {
   'components/blocks/Split.astro': ['data.image.src'],
   'components/blocks/PhotoCardGrid.astro': ['card.image'],
   'components/blocks/CommunityGrid.astro': ['node.heroImage'],
-  'pages/index.astro': ['data.hero.poster'],
+  'pages/index.astro': ['data.hero.poster', 'data.hero.posterMobile'],
 };
 for (const mode of ['full-site', 'media-only']) {
   const config = parseCdnConfig({ PUBLIC_CDN_MODE: mode, PUBLIC_MEDIA_URL: 'https://media.example.invalid' });
@@ -37,10 +37,10 @@ for (const mode of ['full-site', 'media-only']) {
     test(`${mode}: ${file} resolves actual media attribute expressions`, () => {
       const source = read(file);
       for (const field of fields) {
-        const expressions = [...source.matchAll(/(?:src|poster|href)=\{([^}]+)\}/g)].map(m => m[1]).filter(e => new RegExp(`\\b${field.replaceAll('.', '\\.')}\\b`).test(e));
+        const expressions = [...source.matchAll(/(?:src|srcset|poster|href)=\{([^}]+)\}/g)].map(m => m[1]).filter(e => new RegExp(`\\b${field.replaceAll('.', '\\.')}\\b`).test(e));
         assert.ok(expressions.length, `${file}: missing ${field}`);
         const scope = { mediaUrl, safeHref, mediaSite: site, src: path, stackedImage: path };
-        for (const name of ['data', 'hero', 'team', 'testi', 'card', 'post', 'author', 'lead', 'member', 'item', 'node', 's']) scope[name] = { video: path, videoPoster: path, heroImage: path, photo: path, marketLogo: path, backgroundImage: path, backgroundVideo: path, poster: path, videoUrl: path, ratingImage: path, src: path, image: { src: path }, hero: { poster: path } };
+        for (const name of ['data', 'hero', 'team', 'testi', 'card', 'post', 'author', 'lead', 'member', 'item', 'node', 's']) scope[name] = { video: path, videoMobile: path, posterMobile: path, videoPoster: path, heroImage: path, photo: path, marketLogo: path, backgroundImage: path, backgroundVideo: path, poster: path, videoUrl: path, ratingImage: path, src: path, image: { src: path }, hero: { poster: path, posterMobile: path } };
         scope.card.image = scope.item.image = path;
         scope.hero.image = path;
         scope.item.link = path;
