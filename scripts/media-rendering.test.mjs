@@ -38,10 +38,10 @@ for (const mode of ['full-site', 'media-only']) {
     test(`${mode}: ${file} resolves actual media attribute expressions`, () => {
       const source = read(file);
       for (const field of fields) {
-        const expressions = [...source.matchAll(/(?:src|srcset|poster|href)=\{([^}]+)\}/g)].map(m => m[1]).filter(e => new RegExp(`\\b${field.replaceAll('.', '\\.')}\\b`).test(e));
+        const expressions = [...source.matchAll(/(?:src|srcset|poster|href)=\{([^}]+)\}/g)].map(m => m[1]).filter(e => e.match(/[\w.]+/g).includes(field));
         assert.ok(expressions.length, `${file}: missing ${field}`);
         const scope = { mediaUrl, safeHref, mediaSite: site, src: path, stackedImage: path };
-        for (const name of ['data', 'hero', 'team', 'testi', 'card', 'post', 'author', 'lead', 'member', 'item', 'node', 's']) scope[name] = { video: path, videoMobile: path, posterMobile: path, videoPoster: path, heroImage: path, photo: path, marketLogo: path, backgroundImage: path, backgroundVideo: path, poster: path, videoUrl: path, ratingImage: path, src: path, image: { src: path }, hero: { poster: path, posterMobile: path } };
+        Object.assign(scope, Object.fromEntries(['data', 'hero', 'team', 'testi', 'card', 'post', 'author', 'lead', 'member', 'item', 'node', 's'].map(name => [name, { video: path, videoMobile: path, posterMobile: path, videoPoster: path, heroImage: path, photo: path, marketLogo: path, backgroundImage: path, backgroundVideo: path, poster: path, videoUrl: path, ratingImage: path, src: path, image: { src: path }, hero: { poster: path, posterMobile: path } }])));
         scope.card.image = scope.item.image = path;
         scope.hero.image = path;
         scope.item.link = path;
@@ -73,7 +73,7 @@ for (const mode of ['full-site', 'media-only']) {
 test('phones and larger screens each select only their own hero files', () => {
   const home = read('components/standalone/HomeBody.astro');
   const index = read('pages/index.astro');
-  const tags = (source, tag, field) => [...source.matchAll(new RegExp(`<${tag} [^>]*mediaUrl\\(${field.replaceAll('.', '\\.')}, [^>]*>`, 'g'))];
+  const tags = (source, tag, field) => [...source.matchAll(/<(\w+) [^>]*mediaUrl\(([\w.]+), [^>]*>/g)].filter(m => m[1] === tag && m[2] === field);
   const mediaOf = (source, tag, field, scope) => {
     const found = tags(source, tag, field);
     assert.equal(found.length, 1, `${field}: expected one <${tag}>`);
