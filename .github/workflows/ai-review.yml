@@ -41,9 +41,9 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version-file: .nvmrc
-      - name: Install the native Claude CLI
+      - name: Install the reviewer and the native Claude CLI it drives
         run: |
-          npm install --global --ignore-scripts --no-audit --no-fund @anthropic-ai/claude-code-linux-x64@2.1.300
+          npm install --global --ignore-scripts --no-audit --no-fund adversarial-review@2.11.1 @anthropic-ai/claude-code-linux-x64@2.1.300
           echo "$(npm root --global)/@anthropic-ai/claude-code-linux-x64" >> "$GITHUB_PATH"
       - name: Adversarial review
         env:
@@ -51,8 +51,7 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
         run: |
           set -o pipefail
-          npm install --no-save --ignore-scripts adversarial-review@2.11.1
-          ./node_modules/.bin/adversarial-review --provider claude --model claude-haiku-5-5 --base "origin/$BASE_REF" \
+          adversarial-review --provider claude --model claude-haiku-5-5 --base "origin/$BASE_REF" \
             --passes 2 --verify --fail-on high --fail-on-empty --json | tee review.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
