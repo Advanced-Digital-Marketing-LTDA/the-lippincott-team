@@ -420,4 +420,5 @@ on Coolify keep the Build Variable flag **off** (runtime-only).
 - gstack `/cso` (`npx skills add https://github.com/garrytan/gstack --skill cso`) applies only if auth or
   owner-scoping is ever added; this site has none. No `/test-audit` skill was found in gstack.
 - CI: `.github/workflows/ratchets.yml` (free: test, suppress and type ratchets) and
-  `.github/workflows/ai-review.yml` (paid, needs the `ANTHROPIC_API_KEY` repo secret).
+  `.github/workflows/ai-review.yml` (`adversarial-review` needs the `CLAUDE_CODE_OAUTH_TOKEN` secret;
+  `pr-review-toolkit` is paid and needs the `ANTHROPIC_API_KEY` repo secret).
