@@ -2,7 +2,7 @@ name: AI review
 
 # adversarial-review requires the CLAUDE_CODE_OAUTH_TOKEN secret (Claude subscription).
 # pr-review-toolkit is paid and requires the ANTHROPIC_API_KEY repository secret.
-# Each job is skipped until its secret is set.
+# pr-review-toolkit is skipped until its secret is set; a missing Claude token fails the gate job.
 # Also skipped for fork PRs (secrets are not exposed to them).
 
 on:
@@ -26,11 +26,18 @@ jobs:
         run: |
           echo "has_key=${KEY:+true}" >> "$GITHUB_OUTPUT"
           echo "has_token=${TOKEN:+true}" >> "$GITHUB_OUTPUT"
+      # Fork and Dependabot pull requests never receive the token.
+      - name: Require the review token
+        if: ${{ steps.check.outputs.has_token != 'true' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]' }}
+        run: |
+          echo '::error::CLAUDE_CODE_OAUTH_TOKEN is not set; the adversarial review cannot run.'
+          exit 1
 
   adversarial-review:
     needs: gate
     if: github.event.pull_request.head.repo.full_name == github.repository && needs.gate.outputs.has_token == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     env:
       CLAUDE_CODE_EFFORT_LEVEL: xhigh
     steps:
