@@ -25,6 +25,8 @@ export const homeTemplate: Template = {
 				{ type: 'rich-text', name: 'body', label: 'Intro Paragraph' },
 				textField('video', 'Background Video', { description: 'Path to the MP4, e.g. /uploads/…/hero.mp4' }),
 				{ type: 'image', name: 'poster', label: 'Video Poster Image', description: 'Also the page preload image (LCP).' },
+				textField('videoMobile', 'Mobile Video', { description: 'Path to the portrait MP4 for phones (portrait screens up to 640px wide).' }),
+				{ type: 'image', name: 'posterMobile', label: 'Mobile Poster', description: 'Portrait poster for phones; also their preload image (LCP).' },
 				actionField('primary', 'Primary Button'),
 				actionField('secondary', 'Secondary Link'),
 			],

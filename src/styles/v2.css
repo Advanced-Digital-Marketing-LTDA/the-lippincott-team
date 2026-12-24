@@ -47,6 +47,7 @@
 /* ---------- hero ---------- */
 .home-v2 .hero{position:relative;min-height:calc(94svh - 72px);display:flex;align-items:flex-end;color:#fff;overflow:hidden;background:var(--ink)}
 .home-v2 .hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.home-v2 .hero img.home-hero-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .home-v2 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(23,21,26,.45) 0%,rgba(23,21,26,.12) 40%,rgba(23,21,26,.82) 100%)}
 .home-v2 .hero-inner{position:relative;z-index:2;width:100%;max-width:1200px;margin:0 auto;padding:140px 24px 96px}
 .home-v2 .hero .kicker{display:inline-flex;align-items:center;gap:10px;font-size:12px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:#fff;background:rgba(214,50,60,.85);padding:9px 16px;border-radius:999px;margin-bottom:30px}
