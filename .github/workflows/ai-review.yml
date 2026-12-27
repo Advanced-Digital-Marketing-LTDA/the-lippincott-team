@@ -45,7 +45,7 @@ jobs:
     # Two passes and up to 10 finding checks at 10 minutes each, plus 15 for setup.
     timeout-minutes: 135
     env:
-      CLAUDE_CODE_EFFORT_LEVEL: xhigh
+      CLAUDE_CODE_EFFORT_LEVEL: medium
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
