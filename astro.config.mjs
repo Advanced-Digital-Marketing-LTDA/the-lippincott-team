@@ -23,7 +23,7 @@ parseCdnConfig(process.env);
 // handlers, and query-preserving legacy redirects) run on the standalone Node
 // server that the Dockerfile ships to Coolify. No other adapter is installed,
 // so a build on another platform stops here instead of producing output that
-// platform cannot serve.
+// platform cannot serve. DEPLOY_ADAPTER=node asks for Node output there anyway.
 function getAdapter() {
 	const requested = process.env.DEPLOY_ADAPTER;
 	if (requested !== undefined && requested !== 'node') {
