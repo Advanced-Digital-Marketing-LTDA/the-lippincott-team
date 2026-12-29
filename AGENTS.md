@@ -35,7 +35,7 @@ server bundle.
   warning).
 - Visual editing: `@tinacms/astro` vanilla-JS bridge + one on-demand endpoint (`/tina-island/[name]`)
   that re-renders editable regions; everything else prerenders to static HTML.
-- Package manager: **pnpm** (pinned via `packageManager` in `package.json`). Node **>= 22.22.0**
+- Package manager: **pnpm** (pinned via `packageManager` in `package.json`). Node **>= 22.23.4**
   (`.nvmrc`).
 - Root `pyproject.toml` (no dependencies) backs the `.venv/` used by tooling scripts; the site has no
   Python code.
@@ -302,10 +302,9 @@ Run `pnpm test` for the configured regression suite. No linter or formatter is c
 
 ## Deployment
 
-Host-neutral: `astro.config.mjs` auto-detects the adapter from platform env vars (Vercel, Cloudflare
-Pages/Workers, Netlify) and falls back to a standalone Node server (`node ./dist/server/entry.mjs`).
-Force one with `DEPLOY_ADAPTER=vercel|cloudflare|netlify|node`. `wrangler.jsonc` targets Cloudflare
-Workers with `nodejs_compat` (required by the `/tina-island` route's `node:async_hooks`).
+`astro.config.mjs` uses the standalone Node server (`node ./dist/server/entry.mjs`), the only installed
+adapter. Builds on Vercel, Cloudflare or Netlify stop with an error unless `DEPLOY_ADAPTER=node` is set; to deploy there again, install that
+platform's Astro adapter and select it in `getAdapter()`.
 
 **Netlify**: `netlify.toml` pins the build command (`pnpm build`; TinaCloud credentials are configured
 in the Netlify UI) and sets `SITE_URL = "https://thelippincottteam.com"` under
@@ -409,7 +408,7 @@ on Coolify keep the Build Variable flag **off** (runtime-only).
   ever leaks.
 - `BUNNY_PURGE_SECRET` — shared secret authorizing `/api/bunny-purge` (per-page purges between
   deploys). Generate with `openssl rand -hex 32`. Optional (the endpoint answers 503 without it).
-- `DEPLOY_ADAPTER` — optional adapter override.
+- `DEPLOY_ADAPTER` — optional; `node` is the only valid value.
 
 ## Review tooling
 
