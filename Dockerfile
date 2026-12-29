@@ -78,9 +78,24 @@ RUN case "$BUILD_SCRIPT" in \
     esac \
  && pnpm "$BUILD_SCRIPT"
 
-# ---------- runtime ----------
-FROM base AS runtime
+# ---------- prod-deps: install the production dependencies ----------
+FROM base AS prod-deps
 WORKDIR /app
+COPY package.json pnpm-lock.yaml ./
+# Production dependencies only: the standalone server bundle plus native
+# modules (sharp) — drops the heavy devDependencies (playwright, tsc, React).
+# S6505: --ignore-scripts keeps arbitrary lifecycle code from running at
+# install time — safe here because sharp 0.35 ships its platform binaries
+# via @img/sharp-* optionalDependencies and has no install script.
+COPY pnpm-workspace.yaml ./
+RUN pnpm install --prod --frozen-lockfile --ignore-scripts
+
+# ---------- runtime ----------
+FROM node:22-alpine AS runtime
+WORKDIR /app
+# npm and pnpm are not used at runtime, so this stage starts from the plain
+# Node image. Without -f, the build fails if a new base image moves npm.
+RUN rm -r /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 # Runtime endpoints read SITE_URL from process.env at request time
 # (/api/contact's Origin allowlist, /api/bunny-purge's path normalization).
 # SITE_URL is deliberately NOT re-declared here: the build stage's URL
@@ -93,14 +108,7 @@ WORKDIR /app
 ENV NODE_ENV=production \
     HOST=0.0.0.0 \
     PORT=4321
-COPY package.json pnpm-lock.yaml ./
-# Production dependencies only: the standalone server bundle plus native
-# modules (sharp) — drops the heavy devDependencies (playwright, tsc, React).
-# S6505: --ignore-scripts keeps arbitrary lifecycle code from running at
-# install time — safe here because sharp 0.35 ships its platform binaries
-# via @img/sharp-* optionalDependencies and has no install script.
-COPY pnpm-workspace.yaml ./
-RUN pnpm install --prod --frozen-lockfile --ignore-scripts
+COPY --from=prod-deps /app ./
 COPY --from=build /app/dist ./dist
 # The generated Tina client + seeded content cache (tina/__generated__) are
 # referenced by the /tina-island re-render endpoint at runtime.
