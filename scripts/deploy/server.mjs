@@ -21,9 +21,16 @@ if (!Number.isInteger(port) || port <= 0) throw new Error('PORT must be set to a
 if (!host) throw new Error('HOST must be set');
 
 const server = http.createServer((req, res) => {
-	const { pathname } = new URL(req.url, 'http://localhost');
-	for (const [name, value] of Object.entries(securityHeadersFor(pathname, csp))) {
+	// A malformed address such as `//` parses to null. Throwing here instead
+	// would stop the whole process, taking the site down for everyone.
+	const url = URL.parse(req.url, 'http://localhost');
+	for (const [name, value] of Object.entries(securityHeadersFor(url?.pathname ?? '/', csp))) {
 		res.setHeader(name, value);
+	}
+	if (!url) {
+		res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+		res.end('Bad Request');
+		return;
 	}
 	handler(req, res);
 });
