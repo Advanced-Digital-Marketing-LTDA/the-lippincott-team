@@ -8,6 +8,7 @@ import { loadEnv } from 'vite';
 Object.assign(process.env, loadEnv(process.env.NODE_ENV || 'development', process.cwd(), ''));
 
 import mdx from '@astrojs/mdx';
+import node from '@astrojs/node';
 import sitemap from '@astrojs/sitemap';
 import { includeInSitemap } from './src/lib/sitemap-filter.mjs';
 import icon from 'astro-icon';
@@ -18,34 +19,21 @@ import tailwindcss from '@tailwindcss/vite';
 // Fail before adapter/content compilation when a build is misconfigured.
 parseCdnConfig(process.env);
 
-// Host-neutral: content pages prerender to static HTML; on-demand routes
-// (visual editing, API handlers, and query-preserving legacy redirects) are
-// served by whichever host built the site. Each platform sets its own build env
-// var automatically — nothing to configure — and any other host (including a
-// local `wrangler deploy`) falls back to a portable Node server. Set
-// DEPLOY_ADAPTER to force a specific adapter when no env var applies.
-async function getAdapter() {
-	const vercel = async () => (await import('@astrojs/vercel')).default();
-	const cloudflare = async () => (await import('@astrojs/cloudflare')).default();
-	const netlify = async () => (await import('@astrojs/netlify')).default();
-	const nodeStandalone = async () =>
-		(await import('@astrojs/node')).default({ mode: 'standalone' });
-
-	switch (process.env.DEPLOY_ADAPTER) {
-		case 'vercel': return vercel();
-		case 'cloudflare': return cloudflare();
-		case 'netlify': return netlify();
-		case 'node': return nodeStandalone();
-		case undefined: break; // no override -> auto-detect below
-		default:
-			console.warn(`[astro.config] Unknown DEPLOY_ADAPTER "${process.env.DEPLOY_ADAPTER}" - ignoring and auto-detecting.`);
+// Content pages prerender to static HTML; on-demand routes (visual editing, API
+// handlers, and query-preserving legacy redirects) run on the standalone Node
+// server that the Dockerfile ships to Coolify. No other adapter is installed,
+// so a build on another platform stops here instead of producing output that
+// platform cannot serve.
+function getAdapter() {
+	const requested = process.env.DEPLOY_ADAPTER;
+	if (requested !== undefined && requested !== 'node') {
+		throw new Error(`DEPLOY_ADAPTER is "${requested}", but only the "node" adapter is installed.`);
 	}
-	if (process.env.VERCEL) return vercel();
-	// CF_PAGES = Cloudflare Pages CI; WORKERS_CI = Cloudflare Workers Builds CI.
-	if (process.env.WORKERS_CI || process.env.CF_PAGES) return cloudflare();
-	if (process.env.NETLIFY) return netlify();
-
-	return nodeStandalone();
+	const platform = ['VERCEL', 'WORKERS_CI', 'CF_PAGES', 'NETLIFY'].find((name) => process.env[name]);
+	if (platform && requested === undefined) {
+		throw new Error(`${platform} is set, but only the "node" adapter is installed. Install that platform's Astro adapter to build there.`);
+	}
+	return node({ mode: 'standalone' });
 }
 
 // Prefer an explicit SITE_URL; otherwise use the URL the platform injects so
@@ -69,7 +57,7 @@ function getSiteUrl() {
 export default defineConfig({
 	site: getSiteUrl(),
 	output: 'static',
-	adapter: await getAdapter(),
+	adapter: getAdapter(),
 	// The site is fronted by Bunny CDN, whose pull zone rewrites the Host
 	// header sent to the origin (Origin Host Header = the app's own domain,
 	// so Coolify's Traefik routes correctly) and does not forward the visitor

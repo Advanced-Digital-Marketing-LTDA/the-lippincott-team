@@ -37,14 +37,14 @@ merging the bump.
 
 The site builds with TinaCMS (`pnpm build`, requires `PUBLIC_TINA_CLIENT_ID` +
 `TINA_TOKEN`) and serves static HTML plus one on-demand visual-editing
-endpoint (`/tina-island/...`). The adapter is auto-detected per platform; any
-other host falls back to a portable Node server (`@astrojs/node` standalone,
-`node ./dist/server/entry.mjs`).
+endpoint (`/tina-island/...`) from a standalone Node server (`@astrojs/node`).
 
-### Netlify
+### Netlify, Vercel and Cloudflare
 
-`netlify.toml` pins the build command and the production `SITE_URL`. No other
-setup is needed.
+The Netlify, Vercel and Cloudflare adapters are not installed, so builds on
+those platforms stop with an error. To deploy there again, install that
+platform's Astro adapter and select it in `getAdapter()` in `astro.config.mjs`.
+`netlify.toml` still pins Netlify's build command and production `SITE_URL`.
 
 ### Coolify (or any Docker host)
 
