@@ -114,7 +114,9 @@ export default defineConfig({
 		// triggers a full Vite resolve + Astro-plugin compile of the
 		// package's source `.astro` files on the first request.
 		ssr: {
-			noExternal: ['@tinacms/astro', '@tinacms/bridge'],
+			// tinacms is a devDependency, so the /tina-island endpoint's client
+			// must be in the bundle: the production install does not include it.
+			noExternal: ['@tinacms/astro', '@tinacms/bridge', 'tinacms'],
 		},
 		build: {
 			rollupOptions: {
