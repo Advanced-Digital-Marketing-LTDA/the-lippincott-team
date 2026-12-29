@@ -46,6 +46,7 @@ test('contact form: same-origin POST and native form submit are allowed', () => 
 		'https://www.googleadservices.com',
 		'https://www.gstatic.com/recaptcha/',
 		'https://connect.facebook.net',
+		'https://bzrcdn.openai.com',
 		'https://members.har.com',
 		'https://jscloud.net',
 	]);
@@ -57,6 +58,13 @@ test('contact form: same-origin POST and native form submit are allowed', () => 
 		'https://www.google.com/recaptcha/',
 		'https://recaptcha.google.com/recaptcha/',
 	]);
+});
+
+test('OpenAI ads pixel can load its script and settings and send events', () => {
+	const d = directives(contentSecurityPolicy(null));
+	assert.ok(d['script-src'].includes('https://bzrcdn.openai.com'));
+	assert.ok(d['connect-src'].includes('https://bzrcdn.openai.com'));
+	assert.ok(d['connect-src'].includes('https://bzr.openai.com'));
 });
 
 test('framing is limited to the same origin', () => {

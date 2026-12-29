@@ -6,6 +6,9 @@
 //   Google Signals, plus Google Ads, per Google's "Use Tag Manager with a
 //   Content Security Policy" guide. Meta Pixel is allowlisted for planned
 //   tracking.
+// - OpenAI ads pixel, loaded by the same GTM container: script and per-pixel
+//   settings from bzrcdn.openai.com, events to bzr.openai.com, per OpenAI's
+//   "JavaScript Pixel" guide.
 // - reCAPTCHA v3 on the contact form (src/components/blocks/ContactForm.astro).
 // - HAR review widget, which runs in a srcdoc iframe that inherits this policy
 //   and sets <base href="https://members.har.com/">, hence base-uri
@@ -35,6 +38,7 @@ export function contentSecurityPolicy(mediaUrl) {
 			'https://www.googleadservices.com',
 			'https://www.gstatic.com/recaptcha/',
 			'https://connect.facebook.net',
+			'https://bzrcdn.openai.com',
 			'https://members.har.com',
 			'https://jscloud.net',
 		],
@@ -52,6 +56,8 @@ export function contentSecurityPolicy(mediaUrl) {
 			'https://www.googleadservices.com',
 			'https://www.facebook.com',
 			'https://connect.facebook.net',
+			'https://bzrcdn.openai.com',
+			'https://bzr.openai.com',
 			'https://jscloud.net',
 			'https://i.ytimg.com',
 		],
