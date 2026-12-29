@@ -42,7 +42,7 @@ endpoint (`/tina-island/...`) from a standalone Node server (`@astrojs/node`).
 ### Netlify, Vercel and Cloudflare
 
 The Netlify, Vercel and Cloudflare adapters are not installed, so builds on
-those platforms stop with an error. To deploy there again, install that
+those platforms stop with an error unless `DEPLOY_ADAPTER=node` is set. To deploy there again, install that
 platform's Astro adapter and select it in `getAdapter()` in `astro.config.mjs`.
 `netlify.toml` still pins Netlify's build command and production `SITE_URL`.
 

@@ -303,7 +303,7 @@ Run `pnpm test` for the configured regression suite. No linter or formatter is c
 ## Deployment
 
 `astro.config.mjs` uses the standalone Node server (`node ./dist/server/entry.mjs`), the only installed
-adapter. Builds on Vercel, Cloudflare or Netlify stop with an error; to deploy there again, install that
+adapter. Builds on Vercel, Cloudflare or Netlify stop with an error unless `DEPLOY_ADAPTER=node` is set; to deploy there again, install that
 platform's Astro adapter and select it in `getAdapter()`.
 
 **Netlify**: `netlify.toml` pins the build command (`pnpm build`; TinaCloud credentials are configured

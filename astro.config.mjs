@@ -25,13 +25,12 @@ parseCdnConfig(process.env);
 // so a build on another platform stops here instead of producing output that
 // platform cannot serve. DEPLOY_ADAPTER=node asks for Node output there anyway.
 function getAdapter() {
-	const requested = process.env.DEPLOY_ADAPTER;
-	if (requested !== undefined && requested !== 'node') {
-		throw new Error(`DEPLOY_ADAPTER is "${requested}", but only the "node" adapter is installed.`);
+	const { DEPLOY_ADAPTER, VERCEL, WORKERS_CI, CF_PAGES, NETLIFY } = process.env;
+	if (DEPLOY_ADAPTER !== undefined && DEPLOY_ADAPTER !== 'node') {
+		throw new Error(`DEPLOY_ADAPTER is "${DEPLOY_ADAPTER}", but only the "node" adapter is installed.`);
 	}
-	const platform = ['VERCEL', 'WORKERS_CI', 'CF_PAGES', 'NETLIFY'].find((name) => process.env[name]);
-	if (platform && requested === undefined) {
-		throw new Error(`${platform} is set, but only the "node" adapter is installed. Install that platform's Astro adapter to build there.`);
+	if (DEPLOY_ADAPTER === undefined && (VERCEL || WORKERS_CI || CF_PAGES || NETLIFY)) {
+		throw new Error('This is a Vercel, Cloudflare or Netlify build, but only the "node" adapter is installed. Install that platform\'s Astro adapter to build there.');
 	}
 	return node({ mode: 'standalone' });
 }
