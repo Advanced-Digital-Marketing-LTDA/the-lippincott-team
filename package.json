@@ -21,7 +21,9 @@
       "source-map-js": "^1.2.2",
       "toml": "^5.0.1",
       "postcss-selector-parser": "7.1.8",
-      "smol-toml@1.7.0": "1.9.1"
+      "smol-toml@1.7.0": "1.9.1",
+      "svgo>css-select": "7.0.0",
+      "svgo>css-what": "8.1.0"
     }
   },
   "engines": {
