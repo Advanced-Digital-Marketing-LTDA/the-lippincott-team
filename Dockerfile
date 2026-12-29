@@ -95,9 +95,9 @@ FROM node:22-alpine AS runtime
 WORKDIR /app
 # npm and pnpm are not used at runtime, so this stage starts from the plain
 # Node image. Without -f, the build fails if a new base image moves npm.
-RUN rm -r /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 # The base image ships busybox 1.38.0-r9; the fixed packages are in the Alpine repo.
-RUN apk upgrade --no-cache busybox busybox-binsh ssl_client
+RUN rm -r /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx \
+ && apk upgrade --no-cache busybox busybox-binsh ssl_client
 # Runtime endpoints read SITE_URL from process.env at request time
 # (/api/contact's Origin allowlist, /api/bunny-purge's path normalization).
 # SITE_URL is deliberately NOT re-declared here: the build stage's URL

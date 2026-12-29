@@ -24,9 +24,10 @@ Change only what I explicitly ask you to change. Never remove, restyle, or "clea
 **TinaCMS + Astro starter site** (`lippincott-team-astro-tina`) hosted on Netlify (also deployable on
 Coolify/Docker): content is edited visually in the TinaCMS admin and shipped as static HTML. The site
 ships **zero React** to browsers — React is a pinned devDependency for building the Tina admin UI (see
-`README.md` "A note on React"; do not remove it casually), while `tinacms` is a runtime dependency
-because the `/tina-island` endpoint's generated client imports `tinacms/dist/client` in the standalone
-server bundle.
+`README.md` "A note on React"; do not remove it casually), while `tinacms` is a devDependency
+too: the `/tina-island` endpoint's generated client imports `tinacms/dist/client`, which
+`vite.ssr.noExternal` in `astro.config.mjs` bundles into the standalone server, so the production install
+does not need the package.
 
 - Astro **7** (`output: 'static'`), Tailwind CSS **v4** (`@tailwindcss/vite`), TypeScript strict.
 - Content (Markdown/MDX + JSON) lives in `src/content/` (`blog/*.mdx`, `page/*.mdx`, `team/*.mdx`,
