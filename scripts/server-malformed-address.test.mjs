@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { cp, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdtemp, rm } from 'node:fs/promises';
 import net from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -43,12 +43,7 @@ async function startServer(t) {
 	t.after(() => rm(root, { recursive: true, force: true }));
 	await cp(join(SCRIPTS, 'deploy'), join(root, 'scripts/deploy'), { recursive: true });
 	await cp(join(SCRIPTS, 'cdn-config.mjs'), join(root, 'scripts/cdn-config.mjs'));
-	await mkdir(join(root, 'dist/server'), { recursive: true });
-	await mkdir(join(root, 'dist/client'), { recursive: true });
-	await writeFile(join(root, 'dist/server/entry.mjs'), 'export const handler = (req, res) => res.end(`page ${req.url}`);');
-	await writeFile(join(root, 'dist/client/__bunny_config.json'), JSON.stringify({
-		version: 1, commit: 'a'.repeat(40), mode: 'full-site', mediaUrl: null,
-	}));
+	await cp(join(SCRIPTS, 'fixtures/stub-build'), join(root, 'dist'), { recursive: true });
 
 	const port = await freePort();
 	const child = spawn(process.execPath, [join(root, 'scripts/deploy/server.mjs')], {
@@ -91,11 +86,12 @@ test('any printable address gets an answer and never stops the server', async (t
 	};
 	const pieces = ['/', '//', '\\', ':', '@', '[', ']', '%', '%00', '%2f', '?', '#', '..', 'http:', 'a', '1', '99999', '|', '^', '{'];
 	const targets = Array.from({ length: 1_500 }, () =>
-		(next(5) ? '/' : '') + Array.from({ length: 1 + next(7) }, () => pieces[next(pieces.length)]).join(''));
+		(next(5) ? '/' : '') + Array.from({ length: 1 + next(7) }, () => pieces.at(next(pieces.length))).join(''));
 	for (let i = 0; i < targets.length; i += 50) {
-		const batch = targets.slice(i, i + 50);
-		const responses = await Promise.all(batch.map((target) => rawRequest(port, target)));
-		responses.forEach(({ status }, n) => assert.ok(status === 200 || status === 400, `${batch[n]} answered ${status}`));
+		await Promise.all(targets.slice(i, i + 50).map(async (target) => {
+			const { status } = await rawRequest(port, target);
+			assert.ok(status === 200 || status === 400, `${target} answered ${status}`);
+		}));
 		assert.equal(child.exitCode, null, `server stopped: ${stderr()}`);
 	}
 	assert.equal((await rawRequest(port, '/')).status, 200);
