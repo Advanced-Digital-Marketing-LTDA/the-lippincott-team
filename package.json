@@ -68,7 +68,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.9",
-    "@tinacms/cli": "^3.0.0",
+    "@tinacms/cli": "^4.0.7",
     "@types/node": "^25.9.1",
     "@types/turndown": "^5.0.6",
     "fast-check": "^5.0.1",
