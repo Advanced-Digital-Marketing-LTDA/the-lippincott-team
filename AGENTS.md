@@ -89,8 +89,8 @@ dev-server iteration.
 - `tina/collections/` — collections: `blog.ts`, `page.ts`, `global-config.ts`, `team.ts`,
   `community.ts`; the page collection's block list imports per-block template schemas.
 - `tina/__generated__/` — generated client/types; regenerate via the dev/build scripts after any schema
-  change; never hand-edit. In the pinned tinacms version `tina/tina-lock.json` is only written by
-  `tinacms dev` — after a schema change run `pnpm dev` once (then stop it) to regenerate the lock.
+  change; never hand-edit. Both `tinacms dev` and `tinacms build` write `tina/tina-lock.json` —
+  after a schema change run `pnpm build:local` and commit the regenerated lock.
 - `src/lib/data.ts` — per-collection data loaders plus **all** content types. Types are pure derivations
   from the Tina schema (loader return types / `Extract` on `PageBlock`) — never hand-write content
   shapes; the collection is the source of truth.
