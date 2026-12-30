@@ -269,6 +269,14 @@ dev-server iteration.
 
 ## Testing and quality checks
 
+Test core behavior, not examples.
+
+- Test each function or feature on its own, over many generated inputs.
+- Check invariants (rules that must always hold) and metamorphic properties (change one input, check that the result moves the right way).
+- Never tie a test to one specific example, record, date, seed or exact output.
+- Every test must fail when the behavior it covers is broken.
+- Write a few tests that cover a behavior, not many that each cover one case.
+
 **Codacy pre-push gate**: `scripts/hooks/pre-push` (activated via `git config core.hooksPath
 scripts/hooks`; see `scripts/codacy/README.md`) runs `scripts/codacy/pre-push-gate.mjs` before any
 `git push` — Codacy local analysis (official `@codacy/codacy-mcp` over stdio) — and blocks the push when
