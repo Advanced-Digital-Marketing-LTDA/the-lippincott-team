@@ -16,6 +16,8 @@ export function richTextToPlainText(node?: unknown): string {
 			? value.children.map(walk).filter(Boolean)
 			: [];
 		const type = typeof value.type === 'string' ? value.type : '';
+		// A hard line break has no text of its own but still separates words.
+		if (type === 'break') return ' ';
 		return [text, ...children].filter(Boolean).join(BLOCK_CONTAINERS.has(type) ? ' ' : '');
 	};
 	return walk(node).replace(/\s+/g, ' ').trim();
