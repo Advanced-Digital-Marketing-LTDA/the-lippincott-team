@@ -6,4 +6,5 @@ import type { APIRoute } from 'astro';
 // CDN handles the same paths first via public/_redirects.
 export const prerender = false;
 
-export const ALL: APIRoute = ({ redirect }) => redirect('/privacy-policy/', 301);
+export const ALL: APIRoute = ({ url, redirect }) =>
+	redirect(`/privacy-policy/${url.search}`, 301);

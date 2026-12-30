@@ -55,9 +55,9 @@ try {
 		});
 		process.stdout.write(run.stdout ?? '');
 		process.stderr.write(run.stderr ?? '');
-		const count = (label) => Number(new RegExp(`^# ${label} (\\d+)$`, 'm').exec(run.stdout ?? '')?.[1]);
+		const count = (label) => Number(new RegExp(String.raw`^# ${label} (\d+)$`, 'm').exec(run.stdout ?? '')?.[1]);
 		if (run.status !== 0) failures.push(`${name} failed`);
-		else if (!(count('tests') > 0) || count('skipped') !== 0 || count('todo') !== 0) failures.push(`${name} did not run all its tests`);
+		else if (!count('tests') || count('skipped') !== 0 || count('todo') !== 0) failures.push(`${name} did not run all its tests`);
 	}
 } finally {
 	server.kill();

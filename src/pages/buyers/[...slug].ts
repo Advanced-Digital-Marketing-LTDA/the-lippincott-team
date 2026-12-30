@@ -4,4 +4,5 @@ import type { APIRoute } from 'astro';
 // public/_redirects rule for non-Netlify hosts.
 export const prerender = false;
 
-export const ALL: APIRoute = ({ redirect }) => redirect('/buy/', 301);
+export const ALL: APIRoute = ({ url, redirect }) =>
+	redirect(`/buy/${url.search}`, 301);

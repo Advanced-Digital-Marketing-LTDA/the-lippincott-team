@@ -38,15 +38,14 @@ test('every old address answers one permanent redirect to its new page, keeping 
 	}
 });
 
-test('every retired page and section answers one permanent redirect to its new page', async () => {
+test('every retired page and section answers one permanent redirect to its new page, keeping the query', async () => {
 	const tail = fc.array(word, { minLength: 1, maxLength: 3 });
 	for (const [from, to] of pathOnly) {
 		await land(to);
 		await fc.assert(fc.asyncProperty(tail, query, slash, method, async (parts, suffix, withSlash, verb) => {
 			const response = await fetch(new URL(address(from, parts, withSlash) + suffix, base), { method: verb, redirect: 'manual' });
-			// Redirects declared in astro.config.mjs answer HEAD with 308, the other permanent status.
-			assert.ok([301, 308].includes(response.status), `${from} answered ${response.status}`);
-			assert.equal(response.headers.get('location').split('?')[0], to, from);
+			assert.equal(response.status, 301, from);
+			assert.equal(response.headers.get('location'), to + suffix, from);
 		}), { numRuns: 8 });
 	}
 });
