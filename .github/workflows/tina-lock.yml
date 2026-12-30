@@ -45,3 +45,7 @@ jobs:
         env:
           BUNNY_AUDIT_DIST: dist/client
         run: node --test scripts/media-output.test.mjs
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Browser tests on the built site
+        run: node scripts/audit/run-browser-tests.mjs
