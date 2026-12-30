@@ -71,6 +71,7 @@
     "@tinacms/cli": "^3.0.0",
     "@types/node": "^25.9.1",
     "@types/turndown": "^5.0.6",
+    "fast-check": "^5.0.1",
     "node-html-parser": "^9.0.0",
     "playwright": "^1.62.0",
     "playwright-cli": "^0.262.0",

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import * as fc from 'fast-check';
 import { ContactValidationError, createSierraLead, forwardContactLead, toSierraLead, type SierraLead } from './sierra-contact.js';
 
 const baseForm = {
@@ -199,4 +200,30 @@ test('SIERRA_API_URL overrides the Sierra endpoint', async () => {
 		if (originalLeadsUrl === undefined) delete process.env.SIERRA_API_URL;
 		else process.env.SIERRA_API_URL = originalLeadsUrl;
 	}
+});
+
+test('for any name, the first word is the first name and all the rest is the last name, also in the request sent', async () => {
+	const word = fc.string({ unit: 'grapheme', minLength: 1, maxLength: 10 }).filter((value) => !/\s/.test(value));
+	const space = fc.string({ unit: fc.constantFrom(' ', '\t', '\n', '\u00a0'), minLength: 1, maxLength: 3 });
+	const padding = fc.oneof(fc.constant(''), space);
+	await fc.assert(fc.asyncProperty(
+		fc.array(word, { minLength: 1, maxLength: 5 }),
+		fc.array(space, { minLength: 4, maxLength: 4 }),
+		padding,
+		padding,
+		async (words, gaps, before, after) => {
+			const name = before + words.map((value, i) => (i ? gaps[i - 1] : '') + value).join('') + after;
+			const lead = toSierraLead({ ...baseForm, name }, 'test-password');
+			let sent: Partial<SierraLead> = {};
+			await createSierraLead(lead, 'api-key', async (_input, init) => {
+				sent = JSON.parse(String(init?.body));
+				return Response.json({ success: true, data: { leadId: 1 } });
+			});
+			for (const outgoing of [lead, sent]) {
+				assert.equal(outgoing.firstName, words[0]);
+				assert.equal(outgoing.lastName, words.length > 1 ? words.slice(1).join(' ') : undefined);
+				assert.equal('lastName' in outgoing, words.length > 1);
+			}
+		},
+	));
 });
