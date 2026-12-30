@@ -269,6 +269,8 @@ dev-server iteration.
 
 ## Testing and quality checks
 
+Test core mechanics, not scenarios. Test each mechanic in isolation with invariants (rules that always hold) and metamorphic properties (change one input, check the direction of the result) over generated inputs. Never assert on one named scenario, date, seed or exact outcome. Every test must fail when its mechanic is broken.
+
 **Codacy pre-push gate**: `scripts/hooks/pre-push` (activated via `git config core.hooksPath
 scripts/hooks`; see `scripts/codacy/README.md`) runs `scripts/codacy/pre-push-gate.mjs` before any
 `git push` — Codacy local analysis (official `@codacy/codacy-mcp` over stdio) — and blocks the push when
