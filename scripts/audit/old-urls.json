@@ -1,0 +1,36 @@
+{
+	"keepQuery": [
+		["/agents/amy-lippincott/", "/about/amy-lippincott-2/"],
+		["/agents/j-r-satchel/", "/about/j-r-satchel-2/"],
+		["/agents/jennipher-stringer/", "/about/jennipher-stringer-2/"],
+		["/agents/katietuley/", "/about/katie-tuley-2/"],
+		["/agents/natalie-buenrostro/", "/about/natalie-buenrostro-2/"],
+		["/agents/ryan-zimmerman/", "/about/ryan-zimmerman-2/"],
+		["/agents/stacy-hooper/", "/about/stacy-hooper-2/"],
+		["/blog/category/living-in-waller-tx/", "/blog/"],
+		["/blog/cost-of-living-tomball-tx", "/blog/cost-of-living-in-tomball-tx-big-value-in-a-growing-texas-community/"],
+		["/blog/first-time-homebuyers-cypress-tx/", "/blog/first-time-homebuyers-in-cypress-tx-your-step-by-step-guide-to-success/"],
+		["/blog/sell-your-home-cypress-tx/", "/blog/sell-your-home-in-cypress-tx-when-is-the-right-time/"],
+		["/communities/", "/northwest-houston-real-estate/"],
+		["/contact/", "/contact-us/"],
+		["/hempstead/", "/northwest-houston-real-estate/"],
+		["/magnolia/", "/northwest-houston-real-estate/magnolia-tx-real-estate/"],
+		["/property-search/search-form/", "https://northwest-houston-ai-home-search.thelippincottteam.com/"],
+		["/schools/cypress-fairbanks-isd/", "/northwest-houston-schools-real-estate/cypress-fairbanks-isd-real-estate/"],
+		["/schools/katy-isd/", "/northwest-houston-schools-real-estate/katy-isd-real-estate/"],
+		["/schools/tomball-isd/", "/northwest-houston-schools-real-estate/tomball-isd-real-estate/"],
+		["/schools/waller-isd/", "/northwest-houston-schools-real-estate/waller-isd-real-estate/"],
+		["/seller-net-proceeds-calculator/", "/sell/seller-net-proceeds-calculator/"],
+		["/sellers/home-sale-calculator/", "/sell/seller-net-proceeds-calculator/"],
+		["/wp-content/uploads/2026/04/townelake2.jpg", "/uploads/2026/04/townelake2.jpg"]
+	],
+	"pathOnly": [
+		["/home", "/"],
+		["/team-member-page-design/", "/about/"],
+		["/northwest-houston-real-estate/katy-tx-real-estate/cimarron-real-estate/", "/northwest-houston-real-estate/katy-tx-real-estate/"],
+		["/author/*", "/about/"],
+		["/buyers/*", "/buy/"],
+		["/sellers/*", "/sell/"],
+		["/opt-out-preferences/*", "/privacy-policy/"]
+	]
+}

@@ -72,16 +72,6 @@ export default defineConfig({
 	security: {
 		checkOrigin: false,
 	},
-	redirects: {
-		'/home': '/',
-		// Simple legacy aliases live here. Query-sensitive exact paths and the
-		// `/opt-out-preferences/*`, `/author/*`, `/buyers/*`, and `/sellers/*`
-		// families use endpoint routes under src/pages and mirror public/_redirects.
-		'/team-member-page-design/': { status: 301, destination: '/about/' },
-		// Cimarron community guide was unpublished (the team does not sell
-		// there); send the old URL to the Katy guide so indexed links do not 404.
-		'/northwest-houston-real-estate/katy-tx-real-estate/cimarron-real-estate/': { status: 301, destination: '/northwest-houston-real-estate/katy-tx-real-estate/' },
-	},
 	// Astro 7 changed the default from `true` (HTML-aware: keep a single space
 	// between inline elements) to `'jsx'` (strip whitespace per JSX rules,
 	// which can glue adjacent inline elements together). Pin the v6 behavior.
