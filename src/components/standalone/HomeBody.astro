@@ -62,8 +62,8 @@ const contactPhone = config?.contact?.phone ?? null;
 			    second connection. The preloads in pages/index.astro must match. */}
 			{hero.poster && (
 				<picture>
-					{hero.posterMobile && <source media={HERO_MOBILE_MEDIA} srcset={hero.posterMobile} />}
-					<img class="home-hero-poster" src={hero.poster} alt="" fetchpriority="high" />
+					{hero.posterMobile && <source media={HERO_MOBILE_MEDIA} srcset={hero.posterMobile} data-page-host />}
+					<img class="home-hero-poster" src={hero.poster} alt="" fetchpriority="high" data-page-host />
 				</picture>
 			)}
 			<video class="home-hero-video" muted loop playsinline preload="none" aria-hidden="true">

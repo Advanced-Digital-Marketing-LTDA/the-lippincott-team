@@ -105,8 +105,8 @@ const jsonld = [
 	    instead of waiting for the hero markup to be parsed. Each device
 	    preloads only its own poster, from this host rather than the media CDN
 	    (LIP-241), at the same address the hero markup uses. */}
-	{data.hero?.poster && data.hero.posterMobile && <link slot="head" rel="preload" as="image" href={data.hero.posterMobile} media={HERO_MOBILE_MEDIA} fetchpriority="high" />}
-	{data.hero?.poster && <link slot="head" rel="preload" as="image" href={data.hero.poster} media={data.hero.posterMobile ? `not all and ${HERO_MOBILE_MEDIA}` : undefined} fetchpriority="high" />}
+	{data.hero?.poster && data.hero.posterMobile && <link slot="head" rel="preload" as="image" href={data.hero.posterMobile} media={HERO_MOBILE_MEDIA} fetchpriority="high" data-page-host />}
+	{data.hero?.poster && <link slot="head" rel="preload" as="image" href={data.hero.poster} media={data.hero.posterMobile ? `not all and ${HERO_MOBILE_MEDIA}` : undefined} fetchpriority="high" data-page-host />}
 	{jsonld.map((entry) => <script type="application/ld+json" is:inline set:html={JSON.stringify(entry).replace(/</g, '\\u003c')} />)}
 
 	<TinaIsland name="standalone" wrapper={islands.standalone.wrapper} params={{ slug: 'home' }} primary>

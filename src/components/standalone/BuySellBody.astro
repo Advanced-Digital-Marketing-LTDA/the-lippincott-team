@@ -5,6 +5,7 @@ import TinaMarkdown from '@tinacms/astro/TinaMarkdown.astro';
 import { tinaField } from '@tinacms/astro/tina-field';
 import { mdxComponents } from '../mdx/components';
 import RegionalMarketComparison from '../v2/RegionalMarketComparison.astro';
+import TopPhoto from '../ui/TopPhoto.astro';
 import V2Heading from '../v2/V2Heading.astro';
 import { getConfig, type CmsStandalone } from '../../lib/data';
 import { linkTargetAttrs, safeHref, telHref } from '../../lib/url';
@@ -28,6 +29,8 @@ const faq = data?.faq;
 const related = data?.related;
 const finalCta = data?.finalCta;
 
+// .hero.stage in v2.css: 72svh tall, or as tall as its text on short screens.
+const HERO_FRAMES = [{ width: '100vw', height: 'max(72svh, 640px)' }];
 const extAttrs = (link?: string | null) => linkTargetAttrs(link);
 ---
 
@@ -35,7 +38,7 @@ const extAttrs = (link?: string | null) => linkTargetAttrs(link);
 <div class="home-v2">
 	{hero && (
 		<section class="hero stage" data-tina-field={tinaField(data, 'hero')}>
-			{hero.image && <img class="hs-media" src={mediaUrl(hero.image, mediaSite)} alt={hero.imageAlt ?? ''} fetchpriority="high" decoding="async" />}
+			{hero.image && <TopPhoto class="hs-media" path={hero.image} alt={hero.imageAlt ?? ''} quality={70} frames={HERO_FRAMES} cropOnTallScreens />}
 			<div class="hero-inner">
 				{hero.eyebrow && <span class="eyebrow gold" data-tina-field={tinaField(hero, 'eyebrow')}>{hero.eyebrow}</span>}
 				{hero.heading && <V2Heading as="h1" text={hero.heading} data-tina-field={tinaField(hero, 'heading')} />}

@@ -23,7 +23,7 @@ test('a section is skipped while far away, then renders and reveals its content 
 				const target = sections.nth(pick % count);
 				await target.evaluate((section) => section.scrollIntoView({ behavior: 'instant' }));
 				await page.waitForFunction(([selector, index]) => {
-					const section = document.querySelectorAll(selector)[index];
+					const section = document.querySelectorAll(selector).item(index);
 					const seen = [...section.querySelectorAll('.reveal')].filter((element) => {
 						const { top, bottom, height } = element.getBoundingClientRect();
 						return height > 0 && top >= 0 && bottom <= innerHeight;
@@ -52,7 +52,7 @@ test('sections take the same space as when nothing is skipped', async () => {
 				for (let index = 0; index < await sections.count(); index += 1) {
 					const section = sections.nth(index);
 					await section.evaluate((element) => element.scrollIntoView({ behavior: 'instant' }));
-					await page.waitForFunction(([selector, at]) => document.querySelectorAll(selector)[at].firstElementChild
+					await page.waitForFunction(([selector, at]) => document.querySelectorAll(selector).item(at).firstElementChild
 						.checkVisibility({ contentVisibilityAuto: true }), [SECTIONS, index]);
 					heights.push(await section.evaluate((element) => element.getBoundingClientRect().height));
 				}
@@ -61,7 +61,7 @@ test('sections take the same space as when nothing is skipped', async () => {
 					all[0].parentElement.classList.remove('home-page');
 					return all.map((element) => element.getBoundingClientRect().height);
 				});
-				heights.forEach((height, index) => assert.ok(Math.abs(height - expected[index]) < 1, `section ${index} at ${viewport}px: ${height} vs ${expected[index]}`));
+				heights.forEach((height, index) => assert.ok(Math.abs(height - expected.at(index)) < 1, `section ${index} at ${viewport}px: ${height} vs ${expected.at(index)}`));
 			} finally {
 				await context.close();
 			}

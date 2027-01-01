@@ -7,20 +7,22 @@ import { parseCdnBuildRecord, resolveMediaUrl } from '../cdn-config.mjs';
 export function auditMediaHtml(html, config, siteUrl) {
   const root = parse(html);
   let media = 0;
-  function check(value, location) {
+  // LCP images marked data-page-host load from the page's own host on purpose.
+  function check(value, location, pageHost = false) {
     if (!value) return;
-    const expected = resolveMediaUrl(value, config, siteUrl);
-    assert.equal(value, expected, `Unresolved owned media at ${location}: ${value}`);
+    if (pageHost) assert.ok(value.startsWith('/uploads/'), `Page-host media served elsewhere at ${location}: ${value}`);
+    else assert.equal(value, resolveMediaUrl(value, config, siteUrl), `Unresolved owned media at ${location}: ${value}`);
     if (value.startsWith('/uploads/') || value.startsWith(`${new URL(siteUrl).origin}/uploads/`) || (config.mediaUrl && value.startsWith(`${config.mediaUrl}/uploads/`))) media += 1;
   }
   for (const node of root.querySelectorAll('img,source,video,a,link,meta')) {
+    const pageHost = node.hasAttribute('data-page-host');
     if (['IMG', 'SOURCE'].includes(node.tagName)) {
-      check(node.getAttribute('src'), `${node.tagName}.src`);
-      for (const candidate of (node.getAttribute('srcset') || '').split(',')) check(candidate.trim().split(/\s+/)[0], `${node.tagName}.srcset`);
+      check(node.getAttribute('src'), `${node.tagName}.src`, pageHost);
+      for (const candidate of (node.getAttribute('srcset') || '').split(',')) check(candidate.trim().split(/\s+/)[0], `${node.tagName}.srcset`, pageHost);
     }
     if (node.tagName === 'VIDEO') check(node.getAttribute('poster'), 'video.poster');
     if (node.tagName === 'A') check(node.getAttribute('href'), 'a.href');
-    if (node.tagName === 'LINK' && node.getAttribute('rel') === 'preload' && node.getAttribute('as') === 'image') check(node.getAttribute('href'), 'preload.href');
+    if (node.tagName === 'LINK' && node.getAttribute('rel') === 'preload' && node.getAttribute('as') === 'image') check(node.getAttribute('href'), 'preload.href', pageHost);
     if (node.tagName === 'META' && ['og:image', 'twitter:image'].includes(node.getAttribute('property'))) check(node.getAttribute('content'), 'social.image');
   }
   function images(value) {
