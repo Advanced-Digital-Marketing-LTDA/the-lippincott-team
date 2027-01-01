@@ -16,6 +16,12 @@ test('a section is skipped while far away, then renders and reveals its content 
 		await fc.assert(fc.asyncProperty(width, fc.nat(), async (viewport, pick) => {
 			const { context, page } = await visit(browser, '/', { width: viewport });
 			try {
+				// visit() asks for reduced motion, which shows everything at once. Reveals need motion on.
+				await page.emulateMedia({ reducedMotion: 'no-preference' });
+				await page.clock.install();
+				await page.reload({ waitUntil: 'load' });
+				// V2Motion once shows whatever is on screen shortly after load. Let that pass before scrolling.
+				await page.clock.fastForward(5_000);
 				const sections = page.locator(SECTIONS);
 				const count = await sections.count();
 				assert.ok(count > 1, 'homepage sections');
