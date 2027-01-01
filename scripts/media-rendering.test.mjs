@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { stripTypeScriptTypes } from 'node:module';
 import { runInNewContext } from 'node:vm';
 import { test } from 'node:test';
+import * as fc from 'fast-check';
 import { sanitizeHref, sanitizeImageSrc } from '@tinacms/astro/sanitize';
 import { parseCdnConfig, resolveMediaUrl } from './cdn-config.mjs';
 import { isExternal, safeHref } from '../src/lib/url.ts';
@@ -12,7 +13,7 @@ const site = 'https://thelippincottteam.com';
 const path = '/uploads/2026/Photo%20One.webp?version=2#view';
 const read = name => readFileSync(new URL(`../src/${name}`, import.meta.url), 'utf8');
 const cases = {
-  'components/standalone/HomeBody.astro': ['hero.video', 'hero.videoMobile', 'hero.poster', 'hero.posterMobile', 'team.video', 'team.videoPoster', 'testi.video', 'testi.videoPoster', 'card.image'],
+  'components/standalone/HomeBody.astro': ['hero.video', 'hero.videoMobile', 'team.video', 'team.videoPoster', 'testi.video', 'testi.videoPoster', 'card.image'],
   'components/standalone/BuySellBody.astro': ['hero.image'],
   'components/standalone/BlogIndexBody.astro': ['post.heroImage'],
   'components/islands/BlogBody.astro': ['author.photo', 'data.heroImage', 'post.heroImage'],
@@ -29,7 +30,6 @@ const cases = {
   'components/blocks/Split.astro': ['data.image.src'],
   'components/blocks/PhotoCardGrid.astro': ['card.image'],
   'components/blocks/CommunityGrid.astro': ['node.heroImage'],
-  'pages/index.astro': ['data.hero.poster', 'data.hero.posterMobile'],
 };
 for (const mode of ['full-site', 'media-only']) {
   const config = parseCdnConfig({ PUBLIC_CDN_MODE: mode, PUBLIC_MEDIA_URL: 'https://media.example.invalid' });
@@ -73,7 +73,7 @@ for (const mode of ['full-site', 'media-only']) {
 test('phones and larger screens each select only their own hero files', () => {
   const home = read('components/standalone/HomeBody.astro');
   const index = read('pages/index.astro');
-  const tags = (source, tag, field) => [...source.matchAll(/<(\w+) [^>]*mediaUrl\(([\w.]+), [^>]*>/g)].filter(m => m[1] === tag && m[2] === field);
+  const tags = (source, tag, field) => [...source.matchAll(/<(\w+) [^>]*?(?:src|srcset|href)=\{(?:mediaUrl\()?([\w.]+)[^>]*>/g)].filter(m => m[1] === tag && m[2] === field);
   const mediaOf = (source, tag, field, scope) => {
     const found = tags(source, tag, field);
     assert.equal(found.length, 1, `${field}: expected one <${tag}>`);
@@ -90,4 +90,30 @@ test('phones and larger screens each select only their own hero files', () => {
   assert.equal(mediaOf(index, 'link', 'data.hero.poster', withoutMobile), undefined);
   // Browsers play the first matching source, so the phone video must come first.
   assert.ok(tags(home, 'source', 'hero.videoMobile')[0].index < tags(home, 'source', 'hero.video')[0].index);
+});
+
+test('each hero poster loads from the page host, at the address its preload names', async () => {
+  const index = read('pages/index.astro');
+  const home = read('components/standalone/HomeBody.astro');
+  // Every link, source and img address in the source that reads this field.
+  const addresses = (source, field) => [...source.matchAll(/<(?:link|source|img) [^>]*?(?:src|srcset|href)=\{([^}]+)\}/g)]
+    .map(m => m[1]).filter(e => e.match(/[\w.]+/g).includes(field));
+  const upload = fc.tuple(fc.integer({ min: 2000, max: 2999 }), fc.integer({ min: 10, max: 12 }), fc.stringMatching(/^[a-z0-9][a-z0-9-]{0,20}$/), fc.constantFrom('webp', 'jpg', 'png', 'avif'))
+    .map(([year, month, name, type]) => `/uploads/${year}/${month}/${name}.${type}`);
+  const config = fc.oneof(
+    fc.constant(parseCdnConfig({ PUBLIC_CDN_MODE: 'full-site' })),
+    fc.domain().map(host => parseCdnConfig({ PUBLIC_CDN_MODE: 'media-only', PUBLIC_MEDIA_URL: `https://${host}` })),
+  );
+  await fc.assert(fc.property(upload, upload, config, (poster, posterMobile, cdn) => {
+    const hero = { poster, posterMobile };
+    const scope = { hero, data: { hero }, mediaSite: site, mediaUrl: value => resolveMediaUrl(value, cdn, site) };
+    for (const [field, stored] of Object.entries(hero)) {
+      for (const [source, name] of [[index, `data.hero.${field}`], [home, `hero.${field}`]]) {
+        const found = addresses(source, name);
+        assert.equal(found.length, 1, `${name}: expected one address`);
+        const address = new URL(runInNewContext(found[0], scope), site);
+        assert.equal(address.href, new URL(stored, site).href, name);
+      }
+    }
+  }));
 });

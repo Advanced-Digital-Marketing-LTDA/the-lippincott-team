@@ -44,6 +44,11 @@
 .home-v2 .btn svg{transition:transform .25s ease}
 .home-v2 .btn:hover svg{transform:translateX(4px)}
 
+/* ---------- homepage offscreen sections (LIP-241) ---------- */
+/* Skip style, layout and paint for sections far from the viewport. The size is
+   only the estimate used until a section first renders. */
+.home-page>section:not(.hero){content-visibility:auto;contain-intrinsic-size:auto 1100px}
+
 /* ---------- hero ---------- */
 .home-v2 .hero{position:relative;min-height:calc(94svh - 72px);display:flex;align-items:flex-end;color:#fff;overflow:hidden;background:var(--ink)}
 .home-v2 .hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
