@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as fc from 'fast-check';
-import { MAX_TOP_PHOTO_WIDTH, copyWidths, coverSizes, fitTopPhoto, middleCrop } from '../src/lib/top-photo-size.ts';
+import { MAX_TOP_PHOTO_WIDTH, copyWidths, coverSizes, fitTopPhoto, middleCrop, uploadFile } from '../src/lib/top-photo-size.ts';
 
 const side = fc.integer({ min: 200, max: 8000 });
 const photo = fc.record({ width: side, height: side });
@@ -18,17 +18,17 @@ test('a fitted photo keeps its proportions and is never enlarged', async () => {
 });
 
 test('the middle crop shows a tall centered frame the same part of the photo', async () => {
-  // The part of a centered photo that a frame shows, in photo pixels.
+  // The part of a centered photo that a frame shows, in photo heights.
   const shown = (size, frame) => {
     const scale = Math.max(frame.width / size.width, frame.height / size.height);
-    return { width: frame.width / scale, height: frame.height / scale };
+    return { width: frame.width / scale / size.height, height: frame.height / scale / size.height };
   };
   await fc.assert(fc.property(photo, px, px, (size, a, b) => {
     const frame = { width: Math.min(a, b), height: Math.max(a, b) };
     const crop = middleCrop(size);
-    assert.ok(crop.width <= size.width && crop.height === size.height && crop.width <= crop.height);
+    assert.ok(crop.width <= Math.min(size.width, crop.height, MAX_TOP_PHOTO_WIDTH) && crop.height <= size.height);
     const [before, after] = [shown(size, frame), shown(crop, frame)];
-    assert.ok(Math.abs(before.width - after.width) < 1e-6 && Math.abs(before.height - after.height) < 1e-6);
+    assert.ok(Math.abs(before.width - after.width) < 2 / crop.height && Math.abs(before.height - after.height) < 2 / crop.height);
   }));
 });
 
@@ -58,5 +58,14 @@ test('sizes name the width a covering photo is drawn at', async () => {
     near(length(coverSizes(size, [{ width: `${width}px`, height: `${height}px` }])), drawn(size, width, height));
     near(length(coverSizes(size, [{ width: `${width}px`, ratio: proportions }])), drawn(size, width, (width * proportions.height) / proportions.width));
     assert.equal(length(coverSizes(size, [{ width: `${width}px` }])), width);
+  }));
+});
+
+test('a stored address names the same file however it is written', async () => {
+  const file = fc.string({ minLength: 1, unit: 'grapheme' }).filter((name) => !/[/\\]/.test(name)).map((name) => `/uploads/${name}.jpg`);
+  const suffix = fc.constantFrom('', '?', '#').chain((mark) => fc.webQueryParameters().map((text) => (mark ? mark + text : '')));
+  await fc.assert(fc.property(file, suffix, (path, extra) => {
+    const encoded = path.split('/').map(encodeURIComponent).join('/');
+    assert.equal(uploadFile(encoded + extra), path);
   }));
 });

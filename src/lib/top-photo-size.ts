@@ -22,11 +22,17 @@ export function fitTopPhoto(photo: Size): Size {
 }
 
 /**
- * The middle of the photo at full height, at most square. Any frame that is
- * taller than wide and centers its photo shows the same picture from this crop.
+ * The middle of the photo at full height, at most square and no wider than
+ * screens need. Any frame that is taller than wide and centers its photo shows
+ * the same picture from this crop.
  */
 export function middleCrop(photo: Size): Size {
-	return { width: Math.min(photo.width, photo.height), height: photo.height };
+	return fitTopPhoto({ width: Math.min(photo.width, photo.height), height: photo.height });
+}
+
+/** The file a stored address names: no query or fragment, percent codes decoded. */
+export function uploadFile(address: string): string {
+	return decodeURIComponent(address.split(/[?#]/, 1)[0]);
 }
 
 /** Widths to offer for a photo this wide: common screen steps, never enlarged. */

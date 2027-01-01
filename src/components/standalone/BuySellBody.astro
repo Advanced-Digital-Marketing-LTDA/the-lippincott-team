@@ -29,7 +29,7 @@ const faq = data?.faq;
 const related = data?.related;
 const finalCta = data?.finalCta;
 
-// .hero.stage in v2.css: 72svh tall, or as tall as its text on short screens.
+// .hero.stage is at least 72svh tall (v2.css). Its text makes it about 640px tall on short screens.
 const HERO_FRAMES = [{ width: '100vw', height: 'max(72svh, 640px)' }];
 const extAttrs = (link?: string | null) => linkTargetAttrs(link);
 ---
