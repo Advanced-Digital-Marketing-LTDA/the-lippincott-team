@@ -30,9 +30,15 @@ export function middleCrop(photo: Size): Size {
 	return fitTopPhoto({ width: Math.min(photo.width, photo.height), height: photo.height });
 }
 
-/** The file a stored address names: no query or fragment, percent codes decoded. */
-export function uploadFile(address: string): string {
-	return decodeURIComponent(address.split(/[?#]/, 1)[0]);
+/**
+ * The upload a stored address names, out of all uploads. The address may be the
+ * file name as it is, or its web form: percent codes, a query or a fragment.
+ * A percent sign that starts no code is part of the name.
+ */
+export function findUpload(uploads: ReadonlySet<string>, address: string): string | undefined {
+	const [path] = address.split(/[?#]/, 1);
+	const decoded = path.replace(/(?:%[0-9a-f]{2})+/gi, (codes) => Buffer.from(codes.replaceAll('%', ''), 'hex').toString());
+	return [address, decoded].find((name) => uploads.has(name));
 }
 
 /** Widths to offer for a photo this wide: common screen steps, never enlarged. */

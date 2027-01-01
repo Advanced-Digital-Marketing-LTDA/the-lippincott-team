@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as fc from 'fast-check';
-import { MAX_TOP_PHOTO_WIDTH, copyWidths, coverSizes, fitTopPhoto, middleCrop, uploadFile } from '../src/lib/top-photo-size.ts';
+import { MAX_TOP_PHOTO_WIDTH, copyWidths, coverSizes, findUpload, fitTopPhoto, middleCrop } from '../src/lib/top-photo-size.ts';
 
 const side = fc.integer({ min: 200, max: 8000 });
 const photo = fc.record({ width: side, height: side });
@@ -61,11 +61,16 @@ test('sizes name the width a covering photo is drawn at', async () => {
   }));
 });
 
-test('a stored address names the same file however it is written', async () => {
-  const file = fc.string({ minLength: 1, unit: 'grapheme' }).filter((name) => !/[/\\]/.test(name)).map((name) => `/uploads/${name}.jpg`);
+test('an upload is found by its name or its web address, and only when it is there', async () => {
+  const name = fc.string({ minLength: 1, unit: 'grapheme' }).filter((text) => !/[/\\]/.test(text));
   const suffix = fc.constantFrom('', '?', '#').chain((mark) => fc.webQueryParameters().map((text) => (mark ? mark + text : '')));
-  await fc.assert(fc.property(file, suffix, (path, extra) => {
-    const encoded = path.split('/').map(encodeURIComponent).join('/');
-    assert.equal(uploadFile(encoded + extra), path);
+  await fc.assert(fc.property(name, suffix, (text, extra) => {
+    const file = `/uploads/${text}.jpg`;
+    const other = `/uploads/other ${text}.jpg`;
+    const web = file.split('/').map(encodeURIComponent).join('/') + extra;
+    for (const address of [file, web]) {
+      assert.equal(findUpload(new Set([other, file]), address), file);
+      assert.equal(findUpload(new Set([other]), address), undefined);
+    }
   }));
 });
