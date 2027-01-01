@@ -101,6 +101,6 @@ For the first build, unset `PUBLIC_CDN_MODE` and `PUBLIC_MEDIA_URL` in the shell
 
 Astro retains its current dimensions and image service. Bunny-hosted uploads pass through remote `<Image>` sources; do not add the Bunny media hostname to Sharp's remote transformation allowlist, which could move them back to app-hosted `/_astro` output. This change does not enable Bunny Optimizer, adaptive streaming or responsive resizing.
 
-The homepage hero poster loads from the website host in both modes, because it is the page's main content and a second host slows phones down (LIP-241). Those elements are marked `data-page-host`.
+Two kinds of images load from the website host in both modes, because they are their page's main content and a second host slows phones down (LIP-241): the homepage hero poster, served as stored and marked `data-page-host`, and the top photos on the buy, sell and agent pages, which `TopPhoto.astro` resizes from `public/uploads` at build time.
 
 Before production rollout, verify real Bunny image/video delivery, DNS/TLS, both cache layers, the GitHub purge workflow and a TinaCloud editor session. Confirm selecting/uploading media saves `/uploads/...`, unsaved previews render, and island responses retain editing metadata. Local fixtures do not establish those external checks.
