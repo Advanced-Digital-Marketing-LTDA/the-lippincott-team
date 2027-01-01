@@ -47,7 +47,7 @@ const contactPhone = config?.contact?.phone ?? null;
 ---
 
 {data && (
-<div class="home-v2">
+<div class="home-v2 home-page">
 	{hero && (
 		<section class="hero" data-tina-field={tinaField(data, 'hero')}>
 			{/* LIP-39: no autoplay attribute, so the 3 MB MP4 does not compete
@@ -56,11 +56,14 @@ const contactPhone = config?.contact?.phone ?? null;
 			    in place under prefers-reduced-motion (LIP-90). Muted and
 			    decorative, so it is hidden from assistive tech. */}
 			{/* The poster is a <picture> behind the video because a video poster
-			    can't vary by screen size; phones get portrait crops of both. */}
+			    can't vary by screen size; phones get portrait crops of both.
+			    The poster skips mediaUrl on purpose (LIP-241): it is the LCP
+			    image, and loading it from the page's own host saves phones a
+			    second connection. The preloads in pages/index.astro must match. */}
 			{hero.poster && (
 				<picture>
-					{hero.posterMobile && <source media={HERO_MOBILE_MEDIA} srcset={mediaUrl(hero.posterMobile, mediaSite)} />}
-					<img class="home-hero-poster" src={mediaUrl(hero.poster, mediaSite)} alt="" fetchpriority="high" />
+					{hero.posterMobile && <source media={HERO_MOBILE_MEDIA} srcset={hero.posterMobile} data-page-host />}
+					<img class="home-hero-poster" src={hero.poster} alt="" fetchpriority="high" data-page-host />
 				</picture>
 			)}
 			<video class="home-hero-video" muted loop playsinline preload="none" aria-hidden="true">
