@@ -38,10 +38,10 @@ const featuredReviews = (featured?.reviews ?? []).filter((r) => r !== null);
 	{head && (
 		<section class="band" data-tina-field={tinaField(data, 'head')}>
 			<div class="wrap">
-				{head.eyebrow && <span class="eyebrow red reveal" data-tina-field={tinaField(head, 'eyebrow')}>{head.eyebrow}</span>}
-				{head.heading && <V2Heading as="h1" text={head.heading} class="display reveal" data-tina-field={tinaField(head, 'heading')} />}
+				{head.eyebrow && <span class="eyebrow red" data-tina-field={tinaField(head, 'eyebrow')}>{head.eyebrow}</span>}
+				{head.heading && <V2Heading as="h1" text={head.heading} class="display" data-tina-field={tinaField(head, 'heading')} />}
 				{hasRichText(head.lede) && (
-					<div class="lede reveal" data-tina-field={tinaField(head, 'lede')}>
+					<div class="lede" data-tina-field={tinaField(head, 'lede')}>
 						<TinaMarkdown content={head.lede} components={mdxComponents} />
 					</div>
 				)}
